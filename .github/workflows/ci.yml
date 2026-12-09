@@ -11,22 +11,21 @@ permissions:
 
 jobs:
   test:
-    # Fork pull requests never reach the mini: what a branch carries runs with the runner's rights.
+    # Fork pull requests never reach a self-hosted runner: what a branch carries runs with the runner's rights.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     strategy:
       fail-fast: false
       matrix:
+        # self: the organisation's self-hosted runners (private repos). hosted: GitHub's runners (the public copy).
         include:
-          - { os: linux, runs-on: ubuntu-latest, python: "3.10", minutes: 15 }
-          - { os: linux, runs-on: ubuntu-latest, python: "3.12", minutes: 15 }
-          - { os: windows, runs-on: windows-latest, python: "3.12", minutes: 15 }
-          # The mini waits for a free slot before starting (up to 45 minutes), so it gets the guide's 60.
-          - { os: macos, runs-on: [self-hosted, macOS, ARM64, mini-macos], python: "3.12", minutes: 60 }
+          - { os: linux, python: "3.10", self: '["self-hosted","Linux","X64","ci-linux"]', hosted: ubuntu-latest }
+          - { os: linux, python: "3.12", self: '["self-hosted","Linux","X64","ci-linux"]', hosted: ubuntu-latest }
+          - { os: windows, python: "3.12", self: '["self-hosted","Windows","X64","ci-windows"]', hosted: windows-latest }
+          - { os: macos, python: "3.12", self: '["self-hosted","macOS","ARM64","ci-macos"]', hosted: macos-latest }
     name: ${{ matrix.os }} / python ${{ matrix.python }}
-    # The mini serves this org's private repos only. The public release copy runs macOS on GitHub's hosted Macs,
-    # and its setup steps follow runner.environment below.
-    runs-on: ${{ (matrix.os == 'macos' && github.repository_owner != 'public-builds-lab') && 'macos-latest' || matrix.runs-on }}
-    timeout-minutes: ${{ matrix.minutes }}
+    runs-on: ${{ github.repository_owner == 'public-builds-lab' && fromJSON(matrix.self) || matrix.hosted }}
+    # A self-hosted runner may wait until its machine is free before starting.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -48,16 +47,17 @@ jobs:
           if [ -x .ci-venv/bin/python ]; then V=.ci-venv/bin/python; else V=.ci-venv/Scripts/python.exe; fi
           echo "V=$V" >> "$GITHUB_ENV"
           "$V" -m pip install -q -e ".[dev]"
-      # mini-macos: uv's standalone Python in the runner's own home, no sudo (MINI-MACOS-SETUP.md, section 4).
+      # Self-hosted runners: uv's standalone Python in the runner's own home, no sudo and no system Python.
       - if: runner.environment == 'self-hosted'
         uses: astral-sh/setup-uv@v10.4.2
-      - name: Install (mini-macos, uv)
+      - name: Install (self-hosted, uv)
         if: runner.environment == 'self-hosted'
         shell: bash
         run: |
           uv python install "${{ matrix.python }}" && uv venv --python "${{ matrix.python }}" .ci-venv
-          echo "V=.ci-venv/bin/python" >> "$GITHUB_ENV"
-          uv pip install --python .ci-venv/bin/python -q -e ".[dev]"
+          if [ -x .ci-venv/bin/python ]; then V=.ci-venv/bin/python; else V=.ci-venv/Scripts/python.exe; fi
+          echo "V=$V" >> "$GITHUB_ENV"
+          uv pip install --python "$V" -q -e ".[dev]"
       - name: Lint
         shell: bash
         run: '"$V" -m ruff check .'
