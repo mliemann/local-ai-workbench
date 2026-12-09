@@ -77,4 +77,30 @@ def test_mock_is_deterministic():
     assert a == b
 
 
-PINNED_SEED_7 = "dc08b9a570ec"
+PINNED_SEED_7 = "3e1637a08e30"
+
+
+def test_suite_reads_naturally():
+    tasks = generate(7, 24)
+    blurbs = [t.prompt for t in tasks if t.kind == "classify"]
+    assert len(blurbs) == len(set(blurbs))                     # no blurb repeats while unused ones remain
+    shelves = [t.expected for t in tasks if t.kind == "classify"]
+    assert {shelves.count(s) for s in set(shelves)} == {6}     # every shelf equally common
+    assert all(t.expected > 0 for t in tasks if t.kind == "arith")
+    for t in (t for t in tasks if t.kind == "extract"):
+        q = t.expected["quantity"]
+        assert (f" {q} x " in t.prompt) or (f" {q} " in t.prompt)
+
+
+def test_plural_item_name_counts_as_the_item():
+    want = {"item": "bag of compost", "quantity": 3, "unit_price": 6.5, "delivery_day": "Monday"}
+    got = '{"item": "bags of compost", "quantity": 3, "unit_price": 6.50, "delivery_day": "Monday"}'
+    assert score_extract(got, want) == 1.0
+
+
+def test_product_name_without_its_unit_counts():
+    want = {"item": "pair of pruning shears", "quantity": 1, "unit_price": 19.95, "delivery_day": "Tuesday"}
+    for name in ("pruning shears", "pairs of pruning shears", "pair of pruning shears"):
+        got = json.dumps({**want, "item": name})
+        assert score_extract(got, want) == 1.0
+    assert score_extract(json.dumps({**want, "item": "shears"}), want) == 0.75

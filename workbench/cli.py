@@ -19,7 +19,7 @@ from . import __version__
 from .backends import Mock, OpenAICompatible
 from .report import index_page, markdown, write
 from .runner import LmsLoader, Record, Run, run
-from .scoring import CHECKS
+from .scoring import CHECKS, checks, score_checks
 from .tasks import KINDS, generate, suite_fingerprint
 
 DEFAULT_ENDPOINT = "http://localhost:1234/v1"   # LM Studio; Ollama is http://localhost:11434/v1
@@ -112,8 +112,19 @@ def cmd_compare(a) -> int:
 def cmd_report(a) -> int:
     folder = Path(a.folder)
     data = json.loads((folder / "results.json").read_text(encoding="utf-8"))
-    r = Run(data["meta"], [Record(**rec) for rec in data["records"]], data.get("skipped", {}),
-            a.gate if a.gate is not None else data.get("gate"))
+    records = [Record(**rec) for rec in data["records"]]
+    if a.rescore:   # grade the saved replies again with today's checks (same suite: rebuilt from its seed and size)
+        suite = data["meta"]["suite"]
+        tasks = {t.id: t for t in generate(suite["seed"], suite["per_kind"])}
+        if suite_fingerprint(list(tasks.values())) != suite["fingerprint"]:
+            print("This version of the suite generator no longer builds the run's suite; can't rescore.",
+                  file=sys.stderr)
+            return 1
+        for rec in records:
+            if rec.error is None:
+                rec.checks = checks(tasks[rec.task_id], rec.reply)
+                rec.score = score_checks(rec.kind, rec.checks)
+    r = Run(data["meta"], records, data.get("skipped", {}), a.gate if a.gate is not None else data.get("gate"))
     paths = write(r.to_dict(), folder)
     index_page(folder.parent)
     print(f"Rebuilt {paths['md']} and {paths['html']}")
@@ -180,6 +191,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp = sub.add_parser("report", help="rebuild a run's reports from its results.json")
     sp.add_argument("folder")
     sp.add_argument("--gate", type=float)
+    sp.add_argument("--rescore", action="store_true", help="grade the saved replies again with the current checks")
     sp.set_defaults(fn=cmd_report)
 
     sp = sub.add_parser("view", help="index every run and open it in the browser")

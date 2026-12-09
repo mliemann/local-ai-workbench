@@ -228,3 +228,15 @@ def test_decode_speed_ignores_two_token_noise():
     from workbench.runner import Run
     tps = Run({}, recs).summary()["m"]["decode_tokens_per_s"]
     assert 100 < tps < 110        # a per-reply median here would say 10,000
+
+
+def test_rescore_grades_saved_replies_again(tmp_path):
+    main(["run", "--mock", "--per-kind", "3", "--out", str(tmp_path / "r"), "--quiet"])
+    f = tmp_path / "r" / "results.json"
+    data = json.loads(f.read_text(encoding="utf-8"))
+    for rec in data["records"]:
+        rec["score"] = 0.0
+    f.write_text(json.dumps(data), encoding="utf-8")
+    assert main(["report", str(tmp_path / "r"), "--rescore"]) == 0
+    again = json.loads(f.read_text(encoding="utf-8"))
+    assert any(rec["score"] > 0 for rec in again["records"])

@@ -20,9 +20,10 @@ and says nothing about speed, which is often what decides whether a local model 
 
 ## What it does
 
-- **Generates the test instead of shipping one.** A seeded generator builds the suite: order notes to turn into
-  JSON, two-step word problems, book blurbs to shelve, and word lists to sort, all about a fictional garden shop and
-  library. Every item has an answer a script can check. The same seed gives the same suite everywhere, and a
+- **Generates the test instead of shipping one.** A seeded generator builds the suite around one invented small
+  business, a garden-supply shop with a lending library: customer order messages to turn into JSON (from the shop's
+  price list), two-step stock and garden word problems, book blurbs to put on the right shelf, and plant names to
+  sort. Every item has an answer a script can check. The same seed gives the same suite everywhere, and a
   fingerprint (a hash of the whole suite) proves it.
 - **Asks every model the same questions** through the OpenAI-compatible API that LM Studio, Ollama, llama.cpp's
   server and vLLM all speak: temperature 0, a fixed seed, one warm-up request per model, one kept-alive connection.
@@ -48,20 +49,20 @@ The full report is in [docs/example-run](docs/example-run/report.md).
 
 | Model | Quality | extract | arith | classify | sort | Decode tokens/s | First token (median) | Latency p50 / p90 | Errors |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| phi-3-mini-4k-instruct | 0.85 | 1.00 | 1.00 | 0.90 | 0.50 | 168.5 | 0.09 s | 0.39 / 0.56 s | 0 |
-| llama-3.2-3b-instruct | 0.72 | 1.00 | 0.20 | 0.70 | 1.00 | 234.8 | 0.06 s | 0.11 / 0.22 s | 0 |
-| gemma-3-4b-it | 0.68 | 1.00 | 0.00 | 0.90 | 0.80 | 163.8 | 0.09 s | 0.14 / 0.48 s | 0 |
-| qwen3.5-4b | 0.38 | 0.50 | 1.00 | 0.00 | 0.00 | 100.1 | 0.14 s | 4.86 / 9.93 s | 0 |
+| phi-3-mini-4k-instruct | 0.90 | 1.00 | 0.90 | 1.00 | 0.70 | 139.0 | 0.11 s | 0.34 / 1.08 s | 0 |
+| llama-3.2-3b-instruct | 0.74 | 0.97 | 0.00 | 1.00 | 1.00 | 188.1 | 0.06 s | 0.14 / 0.28 s | 0 |
+| gemma-3-4b-it | 0.70 | 1.00 | 0.10 | 1.00 | 0.70 | 141.2 | 0.09 s | 0.16 / 0.56 s | 0 |
+| qwen3.5-4b | 0.42 | 0.68 | 1.00 | 0.00 | 0.00 | 83.7 | 0.15 s | 5.47 / 12.66 s | 0 |
 
 What the run shows:
 
-- **No model wins on both axes.** The fastest model (Llama 3.2 3B) answers in a tenth of a second but gets only
-  one word problem in five right. Phi-3 mini is the only one over the 0.80 gate.
+- **No model wins on both axes.** The fastest model (Llama 3.2 3B) answers in about a tenth of a second but gets
+  none of the ten word problems right. Phi-3 mini is the only one over the 0.80 gate.
 - **"Small model" says little about speed.** Qwen 3.5 4B writes out its reasoning before answering, unasked. That
-  makes it the best at arithmetic and the worst at following the format, and its median reply takes about 5 seconds
-  against 0.1 to 0.4 for the others.
-- **The checks explain the score.** Gemma 3 4B gets every order note right and every word problem wrong: it answers
-  instantly with a plausible number and never works the two steps.
+  makes it the best at arithmetic and the worst at following the format, and its median reply takes about 5.5
+  seconds against 0.1 to 0.4 for the others.
+- **The checks explain the score.** Gemma 3 4B reads every order message correctly but gets nine of ten word
+  problems wrong: it answers instantly with a plausible number and never works the two steps.
 - **The same suite run twice gives the same quality**, compared with `workbench compare` (see
   [docs/example-run](docs/example-run/)).
 
@@ -110,7 +111,7 @@ label, never a host name, user name or path.
 
 ```sh
 python -m pip install -e ".[dev]"
-python -m pytest            # 68 tests: generator, checks, streaming client against a fake server, runner, CLI,
+python -m pytest            # 82 tests: generator, checks, streaming client against a fake server, runner, CLI,
                             # report look, privacy scan
 python -m ruff check .
 python tools/privacy_scan.py
@@ -123,6 +124,10 @@ gate and a privacy scan of the whole history.
 The repository carries its own privacy guard: `tools/privacy_scan.py` blocks secrets, contact details, home-folder
 paths and a personal terms list (kept outside the repo) from commits and pushes. Install the hooks once per clone
 with `python tools/install_git_hooks.py`.
+
+This public copy only ever receives fast-forwards of the private working repository's main, through
+`tools/publish_release.py`. It first checks that the tree is clean and current, runs the full-history privacy scan
+and checks every commit's identity, and it never force-pushes.
 
 ## License
 

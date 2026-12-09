@@ -8,7 +8,20 @@ from __future__ import annotations
 import json
 import re
 
-from .tasks import Task
+from .tasks import CATALOG, Task
+
+
+def _names(singular: str, plural: str) -> set[str]:
+    """Every fair way to name a catalog item: singular, plural, and for "pair of pruning shears" just the product."""
+    names = {singular, plural}
+    for n in (singular, plural):
+        head, sep, product = n.partition(" of ")
+        if sep and head in {"bag", "bags", "pack", "packs", "pair", "pairs", "roll", "rolls"}:
+            names.add(product)
+    return names
+
+
+_ITEM_NAMES = {_s: _names(_s, _p) for _s, _p, *_ in CATALOG}
 
 _THINK = re.compile(r"<think>.*?</think>", re.S | re.I)
 _FENCE = re.compile(r"```(?:json)?\s*(.*?)```", re.S | re.I)
@@ -48,8 +61,8 @@ def check_extract(reply: str, expected: dict) -> dict[str, bool]:
                 out[key] = abs(float(str(got).replace("$", "")) - float(want)) < 1e-6
             except (TypeError, ValueError):
                 out[key] = False
-        else:
-            out[key] = got is not None and _norm(got) == _norm(want)
+        else:     # "bags of compost" or "compost" for "bag of compost" is still the right item
+            out[key] = got is not None and _norm(got) in {_norm(n) for n in _ITEM_NAMES.get(want, {want})}
     return out
 
 
