@@ -23,7 +23,9 @@ jobs:
           # The mini waits for a free slot before starting (up to 45 minutes), so it gets the guide's 60.
           - { os: macos, runs-on: [self-hosted, macOS, ARM64, mini-macos], python: "3.12", minutes: 60 }
     name: ${{ matrix.os }} / python ${{ matrix.python }}
-    runs-on: ${{ matrix.runs-on }}
+    # The mini serves this org's private repos only. The public release copy runs macOS on GitHub's hosted Macs,
+    # and its setup steps follow runner.environment below.
+    runs-on: ${{ (matrix.os == 'macos' && github.repository_owner != 'public-builds-lab') && 'macos-latest' || matrix.runs-on }}
     timeout-minutes: ${{ matrix.minutes }}
     steps:
       - uses: actions/checkout@v4
