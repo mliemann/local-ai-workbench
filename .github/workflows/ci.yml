@@ -19,7 +19,7 @@ jobs:
           - { os: linux, runs-on: ubuntu-latest, python: "3.10" }
           - { os: linux, runs-on: ubuntu-latest, python: "3.12" }
           - { os: windows, runs-on: windows-latest, python: "3.12" }
-          - { os: macos, runs-on: [self-hosted, macOS, ARM64, mini-macos], python: "3" }
+          - { os: macos, runs-on: [self-hosted, macOS, ARM64, mini-macos], python: "3.12" }
     name: ${{ matrix.os }} / python ${{ matrix.python }}
     runs-on: ${{ matrix.runs-on }}
     timeout-minutes: 15
@@ -34,10 +34,19 @@ jobs:
         if: matrix.os != 'macos'
         with:
           python-version: ${{ matrix.python }}
+      # The mini gets Python from uv (its setup guide, section 4), never from setup-python or the system.
+      - uses: astral-sh/setup-uv@v10.4.2
+        if: matrix.os == 'macos'
+      - name: Python from uv (macOS)
+        if: matrix.os == 'macos'
+        shell: bash
+        run: |
+          uv python install ${{ matrix.python }}
+          echo "PY=$(uv python find ${{ matrix.python }})" >> "$GITHUB_ENV"
       - name: Install
         shell: bash
         run: |
-          PY=$(command -v python3 || command -v python)
+          PY=${PY:-$(command -v python3 || command -v python)}
           "$PY" -m venv .ci-venv
           if [ -x .ci-venv/bin/python ]; then V=.ci-venv/bin/python; else V=.ci-venv/Scripts/python.exe; fi
           echo "V=$V" >> "$GITHUB_ENV"
