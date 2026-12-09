@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "local-ai-workbench"
+version = "0.1.0"
+description = "Run one synthetic task suite across local models and score quality and speed, reproducibly."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = []   # standard library only
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+workbench = "workbench.cli:main"
+
+[tool.setuptools]
+packages = ["workbench"]
+
+[tool.setuptools.package-data]
+workbench = ["assets/*"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff.lint.per-file-ignores]
+# Shared privacy scanner, kept line-for-line close to its other copies so fixes carry over.
+"tools/privacy_scan.py" = ["E501", "B905"]
+# Inline CSS: the stepped-corner polygons read best one corner per line.
+"workbench/style.py" = ["E501"]

@@ -1,0 +1,6 @@
+suite fingerprints match: dc08b9a570ec / dc08b9a570ec
+  gemma-3-4b-it                    quality 0.675 -> 0.675 (delta +0.000), 163.85 -> 171.5 tok/s
+  llama-3.2-3b-instruct            quality 0.725 -> 0.725 (delta +0.000), 234.76 -> 237.19 tok/s
+  phi-3-mini-4k-instruct           quality 0.850 -> 0.850 (delta +0.000), 168.48 -> 169.11 tok/s
+  qwen3.5-4b                       quality 0.375 -> 0.375 (delta +0.000), 100.12 -> 104.48 tok/s
+reproducible within tolerance

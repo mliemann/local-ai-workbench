@@ -1,0 +1,61 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # Self-hosted runners never run code from a fork's pull request.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: linux, runs-on: ubuntu-latest, python: "3.10" }
+          - { os: linux, runs-on: ubuntu-latest, python: "3.12" }
+          - { os: windows, runs-on: windows-latest, python: "3.12" }
+          - { os: macos, runs-on: [self-hosted, macOS, ARM64, mini-macos], python: "3" }
+    name: ${{ matrix.os }} / python ${{ matrix.python }}
+    runs-on: ${{ matrix.runs-on }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        if: matrix.os != 'macos'
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install
+        shell: bash
+        run: |
+          PY=$(command -v python3 || command -v python)
+          "$PY" -m venv .ci-venv
+          if [ -x .ci-venv/bin/python ]; then V=.ci-venv/bin/python; else V=.ci-venv/Scripts/python.exe; fi
+          echo "V=$V" >> "$GITHUB_ENV"
+          "$V" -m pip install -q -e ".[dev]"
+      - name: Lint
+        shell: bash
+        run: '"$V" -m ruff check .'
+      - name: Tests
+        shell: bash
+        run: '"$V" -m pytest -q'
+      - name: Demo run (mock models, no GPU)
+        shell: bash
+        run: '"$V" -m workbench run --mock --gate 0.6 --out results/ci --quiet'
+      - name: Privacy scan (history)
+        shell: bash
+        env:
+          PRIVACY_TERMS: ${{ secrets.PRIVACY_TERMS }}
+        run: |
+          if [ -n "$PRIVACY_TERMS" ]; then
+            printf '%s\n' "$PRIVACY_TERMS" > "$RUNNER_TEMP/terms.txt"
+            PRIVACY_TERMS_FILE="$RUNNER_TEMP/terms.txt" "$V" -I tools/privacy_scan.py --history --require-terms
+          else
+            "$V" -I tools/privacy_scan.py --history
+          fi
