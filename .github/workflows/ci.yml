@@ -33,6 +33,13 @@ jobs:
           # which the history privacy scan would rightly refuse.
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
+      # A self-hosted Windows runner may find WSL's bash first; the steps below expect Git's bash.
+      - name: Use Git's bash (self-hosted Windows)
+        if: runner.environment == 'self-hosted' && runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $git = Split-Path -Parent (Split-Path -Parent (Get-Command git).Source)
+          Add-Content -Path $env:GITHUB_PATH -Value (Join-Path $git 'bin')
       # GitHub's hosted runners: setup-python as usual.
       - if: runner.environment == 'github-hosted'
         uses: actions/setup-python@v5
