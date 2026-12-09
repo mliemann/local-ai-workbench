@@ -1,0 +1,43 @@
+name: pages
+
+# Publishes the recorded benchmark report as a static demo with GitHub Pages. Runs only in the public release copy
+# (the owner's account), never in the private working repo, and only once that copy is public.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    if: github.repository == 'mliemann/local-ai-workbench' && !github.event.repository.private  # privacy-scan: allow
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the site from the recorded runs
+        run: |
+          mkdir -p _site/repeat
+          cp docs/example-run/report.html _site/index.html
+          cp docs/example-run/results.json docs/example-run/report.md docs/example-run/compare.txt _site/
+          cp docs/example-run-repeat/report.html _site/repeat/index.html
+          cp docs/example-run-repeat/results.json _site/repeat/
+          cp docs/report-light.png docs/report-dark.png _site/
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4

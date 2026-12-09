@@ -8,6 +8,8 @@ Built by [Marlon Liemann](https://marlonliemann.com) as one of a set of small, f
 
 ![Benchmark report: four local models, quality against decode speed](docs/report-light.png)
 
+**Live demo:** [the recorded benchmark report](https://mliemann.github.io/local-ai-workbench/) (and [the repeat run](https://mliemann.github.io/local-ai-workbench/repeat/)). <!-- privacy-scan: allow (public demo URL) -->
+
 <sub>The same report in dark mode: [docs/report-dark.png](docs/report-dark.png).</sub>
 
 ## The problem
