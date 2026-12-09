@@ -26,6 +26,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          # The branch itself, not GitHub's trial merge commit: that commit is made in the account's display name,
+          # which the history privacy scan would rightly refuse.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
       - uses: actions/setup-python@v5
         if: matrix.os != 'macos'
