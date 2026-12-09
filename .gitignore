@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+
+# Run output: results stay on the machine that made them. Publish a run on purpose by copying it into docs/.
+results/
+
+# Never in this repo: personal terms lists, secrets, local settings
+privacy-terms*.txt
+.env
+*.local.*

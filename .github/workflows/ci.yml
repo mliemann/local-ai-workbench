@@ -1,0 +1,78 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # Fork pull requests never reach the mini: what a branch carries runs with the runner's rights.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: linux, runs-on: ubuntu-latest, python: "3.10", minutes: 15 }
+          - { os: linux, runs-on: ubuntu-latest, python: "3.12", minutes: 15 }
+          - { os: windows, runs-on: windows-latest, python: "3.12", minutes: 15 }
+          # The mini waits for a free slot before starting (up to 45 minutes), so it gets the guide's 60.
+          - { os: macos, runs-on: [self-hosted, macOS, ARM64, mini-macos], python: "3.12", minutes: 60 }
+    name: ${{ matrix.os }} / python ${{ matrix.python }}
+    runs-on: ${{ matrix.runs-on }}
+    timeout-minutes: ${{ matrix.minutes }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The branch itself, not GitHub's trial merge commit: that commit is made in the account's display name,
+          # which the history privacy scan would rightly refuse.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      # GitHub's hosted runners: setup-python as usual.
+      - if: runner.environment == 'github-hosted'
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install (hosted)
+        if: runner.environment == 'github-hosted'
+        shell: bash
+        run: |
+          PY=$(command -v python3 || command -v python)
+          "$PY" -m venv .ci-venv
+          if [ -x .ci-venv/bin/python ]; then V=.ci-venv/bin/python; else V=.ci-venv/Scripts/python.exe; fi
+          echo "V=$V" >> "$GITHUB_ENV"
+          "$V" -m pip install -q -e ".[dev]"
+      # mini-macos: uv's standalone Python in the runner's own home, no sudo (MINI-MACOS-SETUP.md, section 4).
+      - if: runner.environment == 'self-hosted'
+        uses: astral-sh/setup-uv@v10.4.2
+      - name: Install (mini-macos, uv)
+        if: runner.environment == 'self-hosted'
+        shell: bash
+        run: |
+          uv python install "${{ matrix.python }}" && uv venv --python "${{ matrix.python }}" .ci-venv
+          echo "V=.ci-venv/bin/python" >> "$GITHUB_ENV"
+          uv pip install --python .ci-venv/bin/python -q -e ".[dev]"
+      - name: Lint
+        shell: bash
+        run: '"$V" -m ruff check .'
+      - name: Tests
+        shell: bash
+        run: '"$V" -m pytest -q'
+      - name: Demo run (mock models, no GPU)
+        shell: bash
+        run: '"$V" -m workbench run --mock --gate 0.6 --out results/ci --quiet'
+      - name: Privacy scan (history)
+        shell: bash
+        env:
+          PRIVACY_TERMS: ${{ secrets.PRIVACY_TERMS }}
+        run: |
+          if [ -n "$PRIVACY_TERMS" ]; then
+            printf '%s\n' "$PRIVACY_TERMS" > "$RUNNER_TEMP/terms.txt"
+            PRIVACY_TERMS_FILE="$RUNNER_TEMP/terms.txt" "$V" -I tools/privacy_scan.py --history --require-terms
+          else
+            "$V" -I tools/privacy_scan.py --history
+          fi

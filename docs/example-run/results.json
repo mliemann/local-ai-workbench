@@ -1,0 +1,3095 @@
+{
+  "meta": {
+    "tool": "local-ai-workbench",
+    "version": "0.1.0",
+    "started": "2026-12-09T15:30:06Z",
+    "suite": {
+      "seed": 7,
+      "per_kind": 10,
+      "size": 40,
+      "fingerprint": "dc08b9a570ec"
+    },
+    "params": {
+      "temperature": 0.0,
+      "max_tokens": 1024,
+      "repeats": 1,
+      "warmup": true
+    },
+    "backend": "OpenAICompatible",
+    "endpoint": "http://localhost:1234/v1",
+    "models": [
+      "qwen3.5-4b",
+      "gemma-3-4b-it",
+      "llama-3.2-3b-instruct",
+      "phi-3-mini-4k-instruct"
+    ],
+    "environment": {
+      "os": "Windows",
+      "os_release": "11",
+      "arch": "AMD64",
+      "python": "3.12.10",
+      "hardware_label": "12 GB consumer GPU"
+    },
+    "guard": true,
+    "finished": "2026-12-09T15:34:32Z"
+  },
+  "gate": 0.8,
+  "summary": {
+    "qwen3.5-4b": {
+      "n": 40,
+      "errors": 0,
+      "quality": 0.375,
+      "quality_by_kind": {
+        "extract": 0.5,
+        "arith": 1.0,
+        "classify": 0.0,
+        "sort": 0.0
+      },
+      "decode_tokens_per_s": 100.12,
+      "output_tokens": 20355,
+      "median_ttft_s": 0.14,
+      "p50_latency_s": 4.856,
+      "p90_latency_s": 9.933,
+      "failed_checks": {
+        "classify.one_shelf": 10,
+        "classify.answer": 10,
+        "sort.same_words": 10,
+        "sort.answer": 10,
+        "extract.valid_json": 5
+      },
+      "retries": 0,
+      "passes_gate": false
+    },
+    "gemma-3-4b-it": {
+      "n": 40,
+      "errors": 0,
+      "quality": 0.675,
+      "quality_by_kind": {
+        "extract": 1.0,
+        "arith": 0.0,
+        "classify": 0.9,
+        "sort": 0.8
+      },
+      "decode_tokens_per_s": 163.85,
+      "output_tokens": 710,
+      "median_ttft_s": 0.085,
+      "p50_latency_s": 0.139,
+      "p90_latency_s": 0.483,
+      "failed_checks": {
+        "arith.answer": 10,
+        "sort.answer": 2,
+        "classify.answer": 1
+      },
+      "retries": 0,
+      "passes_gate": false
+    },
+    "llama-3.2-3b-instruct": {
+      "n": 40,
+      "errors": 0,
+      "quality": 0.725,
+      "quality_by_kind": {
+        "extract": 1.0,
+        "arith": 0.2,
+        "classify": 0.7,
+        "sort": 1.0
+      },
+      "decode_tokens_per_s": 234.76,
+      "output_tokens": 551,
+      "median_ttft_s": 0.061,
+      "p50_latency_s": 0.11,
+      "p90_latency_s": 0.219,
+      "failed_checks": {
+        "arith.answer": 8,
+        "classify.answer": 3
+      },
+      "retries": 0,
+      "passes_gate": false
+    },
+    "phi-3-mini-4k-instruct": {
+      "n": 40,
+      "errors": 0,
+      "quality": 0.85,
+      "quality_by_kind": {
+        "extract": 1.0,
+        "arith": 1.0,
+        "classify": 0.9,
+        "sort": 0.5
+      },
+      "decode_tokens_per_s": 168.48,
+      "output_tokens": 1638,
+      "median_ttft_s": 0.093,
+      "p50_latency_s": 0.389,
+      "p90_latency_s": 0.56,
+      "failed_checks": {
+        "sort.answer": 5,
+        "sort.same_words": 3,
+        "classify.answer": 1
+      },
+      "retries": 0,
+      "passes_gate": true
+    }
+  },
+  "skipped": {},
+  "records": [
+    {
+      "model": "qwen3.5-4b",
+      "task_id": "extract-000",
+      "kind": "extract",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0919,
+      "total_s": 9.9332,
+      "completion_tokens": 1024,
+      "tokens_per_s": 103.95,
+      "reply": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *   Input: An order note (\"Hi, could you send 11 x plant label at $1.50 each? We'd like delivery on Thursday. Thanks!\")\n    *   Output Format: JSON object only.\n    *   Keys required: \"item\" (string), \"quantity\" (integer), \"unit_price\" (number), \"delivery_day\" (string).\n    *   Constraint: No other text (no markdown, no explanations, just the JSON).\n\n2.  **Analyze the Input Data:**\n    *   Item: \"plant label\"\n    *   Quantity: \"11\" -> integer 11\n    *   Unit Price: \"$1.50 each\" -> number 1.5 (or 1.50)\n    *   Delivery Day: \"Thursday\"\n\n3.  **Construct the JSON:**\n    *   `item`: \"plant label\"\n    *   `quantity`: 11\n    *   `unit_price`: 1.5\n    *   `delivery_day`: \"Thursday\"\n\n4.  **Format Validation:**\n    *   Must be valid JSON.\n    *   Keys must match exactly.\n    *   Types must match (string, integer, number, string).\n    *   No extra text outside the JSON block.\n\n5.  **Final Output Generation:**\n    ```json\n    {\n      \"item\": \"plant label\",\n      \"quantity\": 11,\n      \"unit_price\": 1.5,\n      \"delivery_day\": \"Thursday\"\n    }\n    ```\n\n6.  **Review Constraints:** \"No other text.\" -> Ensure no markdown code blocks (```json) if strictly interpreted as raw JSON, but usually, a code block is acceptable for clarity unless specified otherwise. However, the prompt says \"return only a JSON object\". Often, wrapping in markdown is safer for display, but strict \"no other text\" might imply raw text. Let's look at standard behavior for this type of prompt. Usually, providing the JSON string directly is best to avoid parsing issues if the user expects raw data. However, most LLM interfaces render markdown by default. I will output raw JSON text without markdown fences to be strictly compliant with \"No other text\". Wait, actually, usually, when people ask for JSON, they accept a code block. But \"return only a JSON object\" often implies no conversational filler. I will provide the JSON string directly.\n\n    *Correction*: If I output ```json ... ```, that is technically markdown text, not just a JSON object. To be safest with \"No other text\", I should output raw JSON.\n    *Wait*, looking at typical system instructions for this task: Usually, it's safer to output valid JSON without markdown fences if the instruction says \"only a JSON object\". But often, the platform renders it anyway. Let's stick to plain text JSON.\n\n    Actually, re-reading: \"return only a JSON object with the keys... No other text.\"\n    I will output the raw JSON string.\n\n    Wait, checking the `unit_price` type. It says \"number\". 1.5 is a number.\n    Checking `quantity`. It says \"integer\". 11 is an integer.\n    Checking `item`. String.\n    Checking `delivery_day`. String.\n\n    Let's draft the content:\n    {\"item\": \"plant label\", \"quantity\": 11, \"unit_price\": 1.5, \"delivery_day\": \"Thursday\"}\n\n    I will format it nicely for readability but ensure no markdown ticks if possible to adhere strictly to \"No other text\". However, most systems expect the output to be parseable. If I put it in a code block, it's still JSON inside. But strict adherence suggests raw text.\n    Actually, looking at previous similar tasks, usually, a code block is preferred for clarity unless specified \"raw string\". But \"No other text\" usually targets conversational filler like \"Here is the JSON:\".\n    I will output just the JSON content.\n\n    Wait, one more check: \"return only a JSON object\".\n    Okay, I'll generate the JSON.\n\n    Decision: Output raw JSON without markdown fences to be strictly compliant with \"No other text\" (markdown ticks are characters that aren't part of the JSON object itself).\n\n    Actually, looking at how models usually behave, if I put ```json it might violate \"only a JSON object\".\n    Okay, I will output plain text JSON.\n\n    Wait, I need to make sure I don't add markdown formatting like bolding or anything. Just the JSON.\n\n    Let's refine the value extraction:\n    Item: \"plant label\" (from \"11 x plant label\")\n   ",
+      "checks": {
+        "valid_json": true,
+        "item": true,
+        "quantity": true,
+        "unit_price": true,
+        "delivery_day": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "qwen3.5-4b",
+      "task_id": "extract-001",
+      "kind": "extract",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.1548,
+      "total_s": 5.381,
+      "completion_tokens": 541,
+      "tokens_per_s": 103.3267,
+      "reply": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *   Input: An order note (\"Order note: bulb planter, quantity 8, unit price $1.50. Please deliver Wednesday.\").\n    *   Output Format: A JSON object.\n    *   Keys required: \"item\" (string), \"quantity\" (integer), \"unit_price\" (number), \"delivery_day\" (string).\n    *   Constraint: No other text (only the JSON object).\n\n2.  **Extract Information:**\n    *   Item: \"bulb planter\"\n    *   Quantity: 8 (integer)\n    *   Unit Price: $1.50 -> 1.5 (number)\n    *   Delivery Day: Wednesday (string)\n\n3.  **Construct JSON:**\n    ```json\n    {\n      \"item\": \"bulb planter\",\n      \"quantity\": 8,\n      \"unit_price\": 1.5,\n      \"delivery_day\": \"Wednesday\"\n    }\n    ```\n\n4.  **Verify Constraints:**\n    *   Is it valid JSON? Yes.\n    *   Are all keys present? Yes (\"item\", \"quantity\", \"unit_price\", \"delivery_day\").\n    *   Are types correct?\n        *   item: string (yes)\n        *   quantity: integer (yes, 8 not 8.0)\n        *   unit_price: number (yes, 1.5)\n        *   delivery_day: string (yes)\n    *   Is there any other text? No.\n\n5.  **Final Output Generation:** (Produce the JSON block).\n\n*Self-Correction/Refinement:* Ensure \"quantity\" is an integer and not a float, even though 8 could be represented as 8.0 in some contexts, standard JSON integers are preferred for counts. Ensure \"unit_price\" is a number (1.5), not a string (\"$1.50\").\n\nFinal check of the input text: \"Order note: bulb planter, quantity 8, unit price $1.50. Please deliver Wednesday.\"\nItem: bulb planter\nQuantity: 8\nPrice: 1.50 -> 1.5\nDay: Wednesday\n\nLooks good.cw\n</think>\n\n{\n  \"item\": \"bulb planter\",\n  \"quantity\": 8,\n  \"unit_price\": 1.5,\n  \"delivery_day\": \"Wednesday\"\n}",
+      "checks": {
+        "valid_json": true,
+        "item": true,
+        "quantity": true,
+        "unit_price": true,
+        "delivery_day": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "qwen3.5-4b",
+      "task_id": "extract-002",
+      "kind": "extract",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.1702,
+      "total_s": 10.3055,
+      "completion_tokens": 1024,
+      "tokens_per_s": 100.9348,
+      "reply": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *   Input: An order note (\"Hi, could you send 7 x clay pot at $12.40 each? We'd like delivery on Thursday. Thanks!\")\n    *   Output Format: JSON object only.\n    *   Keys required: \"item\" (string), \"quantity\" (integer), \"unit_price\" (number), \"delivery_day\" (string).\n    *   Constraint: No other text (no markdown, no explanations, just the JSON).\n\n2.  **Analyze the Input Data:**\n    *   Item: \"clay pot\"\n    *   Quantity: \"7\" -> integer 7\n    *   Unit Price: \"$12.40 each\" -> number 12.40\n    *   Delivery Day: \"Thursday\"\n\n3.  **Construct the JSON:**\n    *   `{\"item\": \"clay pot\", \"quantity\": 7, \"unit_price\": 12.40, \"delivery_day\": \"Thursday\"}`\n\n4.  **Verify Constraints:**\n    *   Is it valid JSON? Yes.\n    *   Are all keys present? Yes (\"item\", \"quantity\", \"unit_price\", \"delivery_day\").\n    *   Are types correct? \"item\" (string), \"quantity\" (integer), \"unit_price\" (number), \"delivery_day\" (string). Yes.\n    *   Is there any extra text? No.\n\n5.  **Final Output Generation:**\n    *   `{\"item\": \"clay pot\", \"quantity\": 7, \"unit_price\": 12.40, \"delivery_day\": \"Thursday\"}`\n\n6.  **Double Check:**\n    *   Input says \"7 x clay pot\". Item is singular/plural? Usually extracted as the noun phrase. \"clay pot\" fits best.\n    *   Price is $12.40. Number format 12.4 or 12.40. Both are valid numbers. I'll use 12.40 to match precision, though JSON doesn't distinguish trailing zeros in floats strictly (12.4 == 12.40). I will write it as 12.4 or 12.40. Standard JSON number representation usually omits trailing zero unless stringified, but `12.4` is the canonical float representation. However, to be safe and clear, `12.4` is fine. Let's look at the input \"$12.40\". I'll output `12.4`. Actually, often users prefer exact match if possible, but JSON numbers are numbers. 12.4 is mathematically identical. I will use 12.4 to be standard, or keep it as 12.40 if the parser expects specific formatting (unlikely for \"number\" type). Let's stick to `12.4` or `12.40`. I'll write `12.4` as it's cleaner, but `12.40` is also valid JSON number syntax in many contexts (though some parsers normalize it). Actually, standard JSON spec says numbers don't have trailing zeros significance. I will use 12.4. Wait, looking at the prompt \"unit_price\" (number). 12.4 is fine.\n    *   Delivery day: \"Thursday\".\n\n    Let's refine the item name. \"clay pot\" vs \"7 x clay pot\". The key is \"item\", so just \"clay pot\".\n    Quantity: 7.\n    Price: 12.40.\n    Day: Thursday.\n\n    Final check on constraints: \"No other text.\"\n\n    Output: `{\"item\": \"clay pot\", \"quantity\": 7, \"unit_price\": 12.4, \"delivery_day\": \"Thursday\"}` (or 12.40). I'll use 12.4 to be safe on JSON number standards, but 12.40 is often accepted too. Let's use 12.4. Actually, to preserve the input precision visually, 12.40 might look better, but technically `12.4` is the same number. I'll use `12.4`. Wait, actually, in many JSON generators, `12.40` becomes `12.4`. I will just write `12.4`.\n\n    Re-evaluating \"clay pot\". The input says \"7 x clay pot\". It implies plural pots but singular noun phrase. \"clay pot\" is the item name.\n    Delivery day: \"Thursday\".\n\n    Okay, ready to generate.\n\n    Wait, one detail:",
+      "checks": {
+        "valid_json": false,
+        "item": false,
+        "quantity": false,
+        "unit_price": false,
+        "delivery_day": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "qwen3.5-4b",
+      "task_id": "extract-003",
+      "kind": "extract",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.1698,
+      "total_s": 5.0424,
+      "completion_tokens": 497,
+      "tokens_per_s": 101.7952,
+      "reply": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *   Input: An order note (\"Hi, could you send 7 x trowel at $12.40 each? We'd like delivery on Friday. Thanks!\")\n    *   Output Format: JSON object only.\n    *   Keys required: \"item\" (string), \"quantity\" (integer), \"unit_price\" (number), \"delivery_day\" (string).\n    *   Constraint: No other text (no markdown, no explanations, just the JSON).\n\n2.  **Analyze the Input Data:**\n    *   Item: \"trowel\"\n    *   Quantity: \"7\" -> integer 7\n    *   Unit Price: \"$12.40 each\" -> number 12.40\n    *   Delivery Day: \"Friday\"\n\n3.  **Construct the JSON:**\n    *   `{\"item\": \"trowel\", \"quantity\": 7, \"unit_price\": 12.40, \"delivery_day\": \"Friday\"}`\n\n4.  **Verify Constraints:**\n    *   Is it valid JSON? Yes.\n    *   Are all keys present? Yes (\"item\", \"quantity\", \"unit_price\", \"delivery_day\").\n    *   Are types correct? \"item\" is string, \"quantity\" is integer, \"unit_price\" is number (float), \"delivery_day\" is string. Yes.\n    *   Is there any extra text? No.\n\n5.  **Final Output Generation:**\n    *   `{\"item\": \"trowel\", \"quantity\": 7, \"unit_price\": 12.40, \"delivery_day\": \"Friday\"}`\n\n6.  **Double Check:**\n    *   Input: \"7 x trowel\" -> item: \"trowel\", quantity: 7.\n    *   Input: \"$12.40 each\" -> unit_price: 12.40.\n    *   Input: \"Friday\" -> delivery_day: \"Friday\".\n    *   Format: JSON only.\n\n    Looks good.cw\n</think>\n\n{\"item\": \"trowel\", \"quantity\": 7, \"unit_price\": 12.40, \"delivery_day\": \"Friday\"}",
+      "checks": {
+        "valid_json": false,
+        "item": false,
+        "quantity": false,
+        "unit_price": false,
+        "delivery_day": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "qwen3.5-4b",
+      "task_id": "extract-004",
+      "kind": "extract",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.1552,
+      "total_s": 10.5003,
+      "completion_tokens": 1024,
+      "tokens_per_s": 98.887,
+      "reply": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *   Input: An order note (\"For Tuesday delivery: garden twine - 9 units - $1.50 per unit.\").\n    *   Output Format: A JSON object.\n    *   Keys required: \"item\" (string), \"quantity\" (integer), \"unit_price\" (number), \"delivery_day\" (string).\n    *   Constraint: No other text (only the JSON object).\n\n2.  **Analyze the Input Data:**\n    *   \"For Tuesday delivery\": Indicates `delivery_day` is \"Tuesday\".\n    *   \"garden twine\": Indicates `item` is \"garden twine\".\n    *   \"9 units\": Indicates `quantity` is 9.\n    *   \"$1.50 per unit\": Indicates `unit_price` is 1.5 (or 1.50).\n\n3.  **Construct the JSON:**\n    *   `item`: \"garden twine\"\n    *   `quantity`: 9\n    *   `unit_price`: 1.5\n    *   `delivery_day`: \"Tuesday\"\n\n4.  **Format Validation:**\n    *   Must be valid JSON.\n    *   Keys must match exactly: \"item\", \"quantity\", \"unit_price\", \"delivery_day\".\n    *   Types must match: string, integer, number, string respectively.\n    *   No markdown code blocks (unless implied by standard practice, but the prompt says \"No other text\", usually meaning raw JSON is safer). However, often LLMs wrap in ```json ... ```. The instruction says \"return only a JSON object... No other text\". I should output raw JSON to be safe.\n    *   Wait, looking at common safety guidelines and formatting preferences: Usually, if asked for JSON, providing it as a code block is acceptable, but \"No other text\" suggests stripping markdown fences if possible to ensure strict compliance. However, standard practice often allows ```json ... ```. Let's look closer: \"return only a JSON object... No other text\". This usually means no conversational filler. I will output raw JSON string.\n\n5.  **Final Check:**\n    *   Item: garden twine (string) -> OK\n    *   Quantity: 9 (integer) -> OK\n    *   Unit Price: 1.5 (number) -> OK\n    *   Delivery Day: Tuesday (string) -> OK\n\n6.  **Draft Output:**\n    ```json\n    {\n      \"item\": \"garden twine\",\n      \"quantity\": 9,\n      \"unit_price\": 1.5,\n      \"delivery_day\": \"Tuesday\"\n    }\n    ```\n    *Self-Correction on Markdown:* The prompt says \"No other text\". Including markdown backticks might be considered \"other text\" by a strict parser. I will output raw JSON without markdown fences to be strictly compliant with \"No other text\".\n\n7.  **Final Decision:** Raw JSON string.\n\n```json\n{\n  \"item\": \"garden twine\",\n  \"quantity\": 9,\n  \"unit_price\": 1.5,\n  \"delivery_day\": \"Tuesday\"\n}\n```\nWait, I need to make sure I don't add markdown blocks if the instruction implies raw text. But often JSON is expected in a block for readability. However, \"No other text\" is strong. I will provide just the JSON structure.\n\nActually, looking at previous interactions with similar constraints, usually, a code block is preferred for clarity unless specified \"raw string\". But \"No other text\" often targets conversational filler like \"Here is the JSON:\". I'll output the JSON object directly. To be safe against markdown parsers that might strip it or treat it as text, I will just write the JSON.\n\nWait, if I write:\n{\n  \"item\": ...\n}\nThat is valid.\n\nLet's refine the value for `unit_price`. $1.50 -> 1.5.\n`quantity`: 9.\n`delivery_day`: Tuesday.\n`item`: garden twine.\n\nFinal check on constraints: \"return only a JSON object\".\nOkay, I will output the JSON block without markdown fencing to ensure it is strictly text that parses as JSON immediately if piped, but usually, LLMs use markdown blocks for code. Let's look at the instruction again: \"No other text.\" Markdown fences are technically text characters (` ``` `). To be safest with \"No other text\", I will omit the fences.\n\nWait, actually, most systems expect a code block for JSON to preserve formatting (newlines). But if I put it in a code block, is that \"other text\"? Technically yes.",
+      "checks": {
+        "valid_json": false,
+        "item": false,
+        "quantity": false,
+        "unit_price": false,
+        "delivery_day": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "qwen3.5-4b",
+      "task_id": "extract-005",
+      "kind": "extract",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.1862,
+      "total_s": 5.5307,
+      "completion_tokens": 528,
+      "tokens_per_s": 98.606,
+      "reply": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *   Input: An order note (\"Please put aside 16 of the clay pot (listed at $3.00 apiece) and bring them over on Monday.\").\n    *   Output Format: JSON object only.\n    *   Keys required: \"item\" (string), \"quantity\" (integer), \"unit_price\" (number), \"delivery_day\" (string).\n    *   Constraint: No other text (no markdown, no explanations, just the JSON).\n\n2.  **Analyze the Input Data:**\n    *   Item: \"clay pot\"\n    *   Quantity: \"16\"\n    *   Unit Price: \"$3.00 apiece\" -> 3.00\n    *   Delivery Day: \"Monday\"\n\n3.  **Construct the JSON Object:**\n    *   `item`: \"clay pot\"\n    *   `quantity`: 16 (integer)\n    *   `unit_price`: 3.0 (number) or 3.00 (number). Usually, standard number representation is fine. Let's use 3.0.\n    *   `delivery_day`: \"Monday\"\n\n4.  **Format the Output:**\n    *   Must be valid JSON.\n    *   Must not contain any surrounding text like ```json or explanations.\n\n5.  **Review Constraints:**\n    *   \"return only a JSON object\" -> Strictly JSON.\n    *   Keys: \"item\", \"quantity\", \"unit_price\", \"delivery_day\".\n    *   Types: string, integer, number, string respectively.\n\n6.  **Drafting the JSON:**\n    ```json\n    {\n      \"item\": \"clay pot\",\n      \"quantity\": 16,\n      \"unit_price\": 3.0,\n      \"delivery_day\": \"Monday\"\n    }\n    ```\n\n7.  **Final Check:**\n    *   Does it match the input? Yes (16 clay pots, $3.00 each, Monday).\n    *   Are types correct? Yes.\n    *   Is there extra text? No.\n\n8.  **Output Generation.**\n</think>\n\n{\n  \"item\": \"clay pot\",\n  \"quantity\": 16,\n  \"unit_price\": 3.0,\n  \"delivery_day\": \"Monday\"\n}",
+      "checks": {
+        "valid_json": false,
+        "item": false,
+        "quantity": false,
+        "unit_price": false,
+        "delivery_day": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "qwen3.5-4b",
+      "task_id": "extract-006",
+      "kind": "extract",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.1558,
+      "total_s": 9.8223,
+      "completion_tokens": 959,
+      "tokens_per_s": 99.1052,
+      "reply": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *   Input: An order note (\"Please put aside 11 of the pruning shears (listed at $2.25 apiece) and bring them over on Friday.\").\n    *   Output Format: A JSON object.\n    *   Keys required: \"item\" (string), \"quantity\" (integer), \"unit_price\" (number), \"delivery_day\" (string).\n    *   Constraint: No other text (only the JSON object).\n\n2.  **Analyze the Input Data:**\n    *   Item: \"pruning shears\"\n    *   Quantity: \"11\"\n    *   Unit Price: \"$2.25 apiece\" -> 2.25\n    *   Delivery Day: \"Friday\"\n\n3.  **Construct the JSON Object:**\n    *   `item`: \"pruning shears\"\n    *   `quantity`: 11 (integer)\n    *   `unit_price`: 2.25 (number/float)\n    *   `delivery_day`: \"Friday\"\n\n4.  **Format the Output:**\n    *   Ensure valid JSON syntax.\n    *   Ensure no markdown code blocks or extra text are included (based on \"No other text\"). However, usually, when asked for JSON, it's safer to provide just the raw string representation of the JSON object. The prompt says \"return only a JSON object\", implying no conversational filler.\n\n5.  **Review Constraints:**\n    *   Keys: \"item\", \"quantity\", \"unit_price\", \"delivery_day\".\n    *   Types: item (string), quantity (integer), unit_price (number), delivery_day (string).\n    *   Content accuracy based on the note.\n\n6.  **Drafting the JSON:**\n    ```json\n    {\n      \"item\": \"pruning shears\",\n      \"quantity\": 11,\n      \"unit_price\": 2.25,\n      \"delivery_day\": \"Friday\"\n    }\n    ```\n\n7.  **Final Check:** Does it match the requirements? Yes. No extra text. Correct types. Correct values.\n\n8.  **Output Generation.** (Wait, I need to make sure I don't output markdown code blocks like ```json ... ``` if the instruction implies raw text, but usually, JSON is presented within a block for clarity in chat interfaces. However, \"No other text\" often means literally just the string. To be safe and strictly follow \"return only a JSON object\", I will output the raw JSON string without markdown fencing to avoid any risk of violating \"no other text\". Actually, looking at typical LLM behavior, providing it as a code block is standard for \"JSON object\". But strict adherence suggests raw text. Let's look at the instruction again: \"return only a JSON object... No other text.\" I will output the raw JSON string.)\n\n    *Self-Correction on Markdown:* If I wrap it in ```json``, that counts as \"other text\" technically (the markdown characters). I should output just the JSON.\n\n    *Wait, one more check:* Is \"pruning shears\" the exact item name? The note says \"11 of the pruning shears\". So \"pruning shears\" is appropriate.\n    Quantity: 11.\n    Price: $2.25 -> 2.25.\n    Day: Friday.\n\n    Let's assemble.\n    {\"item\": \"pruning shears\", \"quantity\": 11, \"unit_price\": 2.25, \"delivery_day\": \"Friday\"}\n\n    I will format it nicely with newlines for readability as it is still a valid JSON object, but keep the content strict. Actually, compact JSON is often safer for parsing scripts, but pretty-printed is also valid. I'll use standard formatting.\n\n    Wait, I need to check if there are any hidden constraints or specific formatting requirements beyond what's stated. \"return only a JSON object\". Okay.\n\n    Let's finalize the content.\n    item: \"pruning shears\"\n    quantity: 11\n    unit_price: 2.25\n    delivery_day: \"Friday\"\n\n    Ready.cw\n</think>\n\n{\n  \"item\": \"pruning shears\",\n  \"quantity\": 11,\n  \"unit_price\": 2.25,\n  \"delivery_day\": \"Friday\"\n}",
+      "checks": {
+        "valid_json": true,
+        "item": true,
+        "quantity": true,
+        "unit_price": true,
+        "delivery_day": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "qwen3.5-4b",
+      "task_id": "extract-007",
+      "kind": "extract",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.1535,
+      "total_s": 5.0109,
+      "completion_tokens": 484,
+      "tokens_per_s": 99.4359,
+      "reply": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *   Input: An order note (\"Please put aside 13 of the bulb planter (listed at $4.75 apiece) and bring them over on Monday.\").\n    *   Output Format: JSON object only.\n    *   Keys required: \"item\" (string), \"quantity\" (integer), \"unit_price\" (number), \"delivery_day\" (string).\n    *   Constraint: No other text (no markdown, no explanations, just the JSON).\n\n2.  **Analyze the Input Data:**\n    *   Item: \"bulb planter\"\n    *   Quantity: \"13\" -> integer 13\n    *   Unit Price: \"$4.75 apiece\" -> number 4.75\n    *   Delivery Day: \"Monday\"\n\n3.  **Construct the JSON:**\n    *   `item`: \"bulb planter\"\n    *   `quantity`: 13\n    *   `unit_price`: 4.75\n    *   `delivery_day`: \"Monday\"\n\n4.  **Format Validation:**\n    *   Must be valid JSON.\n    *   Keys must match exactly.\n    *   Types must match (string, integer, number, string).\n    *   No extra text.\n\n5.  **Final Output Generation:**\n    ```json\n    {\n      \"item\": \"bulb planter\",\n      \"quantity\": 13,\n      \"unit_price\": 4.75,\n      \"delivery_day\": \"Monday\"\n    }\n    ```\n\n6.  **Review against constraints:**\n    *   JSON object? Yes.\n    *   Keys correct? Yes (\"item\", \"quantity\", \"unit_price\", \"delivery_day\").\n    *   Types correct? Yes (string, integer, number, string).\n    *   No other text? Yes.\n\n7.  **Final Decision:** Output the JSON block.cw\n</think>\n\n{\n  \"item\": \"bulb planter\",\n  \"quantity\": 13,\n  \"unit_price\": 4.75,\n  \"delivery_day\": \"Monday\"\n}",
+      "checks": {
+        "valid_json": true,
+        "item": true,
+        "quantity": true,
+        "unit_price": true,
+        "delivery_day": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "qwen3.5-4b",
+      "task_id": "extract-008",
+      "kind": "extract",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.1705,
+      "total_s": 5.0861,
+      "completion_tokens": 508,
+      "tokens_per_s": 103.1414,
+      "reply": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *   Input: An order note (\"Hi, could you send 37 x seed tray at $2.25 each? We'd like delivery on Saturday. Thanks!\")\n    *   Output Format: JSON object only.\n    *   Keys required: \"item\" (string), \"quantity\" (integer), \"unit_price\" (number), \"delivery_day\" (string).\n    *   Constraint: No other text (no markdown, no explanations, just the JSON).\n\n2.  **Extract Information from Order Note:**\n    *   Item: \"seed tray\"\n    *   Quantity: \"37\"\n    *   Unit Price: \"$2.25\" -> 2.25\n    *   Delivery Day: \"Saturday\"\n\n3.  **Construct JSON Object:**\n    *   `{\"item\": \"seed tray\", \"quantity\": 37, \"unit_price\": 2.25, \"delivery_day\": \"Saturday\"}`\n\n4.  **Verify Constraints:**\n    *   Is it valid JSON? Yes.\n    *   Are all keys present? Yes (\"item\", \"quantity\", \"unit_price\", \"delivery_day\").\n    *   Are types correct? \"item\" (string), \"quantity\" (integer), \"unit_price\" (number/float), \"delivery_day\" (string). Yes.\n    *   Is there any extra text? No.\n\n5.  **Final Output Generation:**\n    *   `{\"item\": \"seed tray\", \"quantity\": 37, \"unit_price\": 2.25, \"delivery_day\": \"Saturday\"}`\n\n6.  **Double Check:**\n    *   Input: \"Hi, could you send 37 x seed tray at $2.25 each? We'd like delivery on Saturday. Thanks!\"\n    *   Item: seed tray (plural/singular context usually implies the unit name). \"seed tray\" is appropriate.\n    *   Quantity: 37.\n    *   Price: 2.25.\n    *   Day: Saturday.\n\n    Looks good. I will output just the JSON string.cw\n</think>\n\n{\"item\": \"seed tray\", \"quantity\": 37, \"unit_price\": 2.25, \"delivery_day\": \"Saturday\"}",
+      "checks": {
+        "valid_json": false,
+        "item": false,
+        "quantity": false,
+        "unit_price": false,
+        "delivery_day": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "qwen3.5-4b",
+      "task_id": "extract-009",
+      "kind": "extract",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.1504,
+      "total_s": 4.8558,
+      "completion_tokens": 490,
+      "tokens_per_s": 103.9244,
+      "reply": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *   Input: An order note (\"Please put aside 15 of the garden twine (listed at $12.40 apiece) and bring them over on Thursday.\").\n    *   Output Format: JSON object only.\n    *   Keys required: \"item\" (string), \"quantity\" (integer), \"unit_price\" (number), \"delivery_day\" (string).\n    *   Constraint: No other text (no markdown, no explanations, just the JSON).\n\n2.  **Analyze the Input Data:**\n    *   Item: \"garden twine\"\n    *   Quantity: \"15\" -> Integer 15\n    *   Unit Price: \"$12.40 apiece\" -> Number 12.40\n    *   Delivery Day: \"Thursday\"\n\n3.  **Construct the JSON:**\n    *   `item`: \"garden twine\"\n    *   `quantity`: 15\n    *   `unit_price`: 12.40\n    *   `delivery_day`: \"Thursday\"\n\n4.  **Format Validation:**\n    *   Must be valid JSON.\n    *   Keys must match exactly.\n    *   Types must match (string, integer, number, string).\n    *   No extra text.\n\n5.  **Final Output Generation:**\n    ```json\n    {\n      \"item\": \"garden twine\",\n      \"quantity\": 15,\n      \"unit_price\": 12.40,\n      \"delivery_day\": \"Thursday\"\n    }\n    ```\n\n6.  **Review against constraints:**\n    *   JSON object? Yes.\n    *   Keys correct? Yes (\"item\", \"quantity\", \"unit_price\", \"delivery_day\").\n    *   Types correct? Yes (string, integer, number, string).\n    *   No other text? Yes.\n\n7.  **Final Decision:** Output the JSON block.cw\n</think>\n\n{\n  \"item\": \"garden twine\",\n  \"quantity\": 15,\n  \"unit_price\": 12.40,\n  \"delivery_day\": \"Thursday\"\n}",
+      "checks": {
+        "valid_json": true,
+        "item": true,
+        "quantity": true,
+        "unit_price": true,
+        "delivery_day": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "qwen3.5-4b",
+      "task_id": "arith-000",
+      "kind": "arith",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.1371,
+      "total_s": 3.7014,
+      "completion_tokens": 365,
+      "tokens_per_s": 102.1247,
+      "reply": "Thinking Process:\n\n1.  **Analyze the Request:** The user wants me to solve a word problem and reply with *only* the final answer as a whole number.\n\n2.  **Extract Information from the Problem:**\n    *   Number of seed trays = 10\n    *   Seedlings per tray = 13\n    *   Seedlings sold = 15\n    *   Goal: Find the number of seedlings left.\n\n3.  **Perform Calculations:**\n    *   Step 1: Calculate total initial seedlings.\n        *   Total = Number of trays $\\times$ Seedlings per tray\n        *   Total = $10 \\times 13$\n        *   Total = 130\n    *   Step 2: Subtract the sold seedlings from the total.\n        *   Leftover = Total - Sold\n        *   Leftover = $130 - 15$\n        *   Calculation: $130 - 10 = 120$, $120 - 5 = 115$.\n\n4.  **Verify the Result:**\n    *   $10 \\times 13 = 130$. Correct.\n    *   $130 - 15 = 115$. Correct.\n\n5.  **Format the Output:**\n    *   The user requested \"only the final answer as a whole number\".\n    *   Final Answer: 115.\n\n6.  **Final Check:** Does the output contain any explanation? No, just the number.\n\n7.  **Construct Response:** 115.cw\n</think>\n\n115",
+      "checks": {
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "qwen3.5-4b",
+      "task_id": "arith-001",
+      "kind": "arith",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.1363,
+      "total_s": 2.9776,
+      "completion_tokens": 281,
+      "tokens_per_s": 98.5456,
+      "reply": "Thinking Process:\n\n1.  **Analyze the Request:** The user wants me to solve a word problem and reply with *only* the final answer as a whole number.\n\n2.  **Break Down the Problem:**\n    *   Total trays = 8\n    *   Seedlings per tray = 8\n    *   Sold seedlings = 8\n    *   Goal: Find remaining seedlings.\n\n3.  **Calculate Total Seedlings:**\n    *   $Total = \\text{Trays} \\times \\text{Seedlings per Tray}$\n    *   $Total = 8 \\times 8$\n    *   $Total = 64$\n\n4.  **Calculate Remaining Seedlings:**\n    *   $Remaining = Total - Sold$\n    *   $Remaining = 64 - 8$\n    *   $Remaining = 56$\n\n5.  **Format the Output:** The user requested \"only the final answer as a whole number\".\n\n6.  **Final Check:**\n    *   $8 \\times 8 = 64$.\n    *   $64 - 8 = 56$.\n    *   Constraint: Only the number.\n\n7.  **Construct Final Response:** 56.cw\n</think>\n\n56",
+      "checks": {
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "qwen3.5-4b",
+      "task_id": "arith-002",
+      "kind": "arith",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.1381,
+      "total_s": 3.2239,
+      "completion_tokens": 314,
+      "tokens_per_s": 101.4308,
+      "reply": "Thinking Process:\n\n1.  **Analyze the Request:** The user wants me to solve a word problem and reply with *only* the final answer as a whole number.\n\n2.  **Extract Information from the Problem:**\n    *   Number of seed trays = 5\n    *   Seedlings per tray = 15\n    *   Seedlings sold = 8\n    *   Goal: Find the number of seedlings left.\n\n3.  **Perform Calculations:**\n    *   Step 1: Calculate total initial seedlings.\n        *   Total = Number of trays $\\times$ Seedlings per tray\n        *   Total = $5 \\times 15$\n        *   Total = 75\n    *   Step 2: Subtract the sold seedlings from the total.\n        *   Leftover = Total - Sold\n        *   Leftover = $75 - 8$\n        *   Leftover = 67\n\n4.  **Format the Output:**\n    *   The user requested \"only the final answer as a whole number\".\n    *   Final Answer: 67\n\n5.  **Final Check:**\n    *   $5 \\times 15 = 75$\n    *   $75 - 8 = 67$\n    *   Constraint check: Is it just the number? Yes.\n\n6.  **Construct Response:** 67\n</think>\n\n67",
+      "checks": {
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "qwen3.5-4b",
+      "task_id": "arith-003",
+      "kind": "arith",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.1388,
+      "total_s": 3.6709,
+      "completion_tokens": 357,
+      "tokens_per_s": 100.7871,
+      "reply": "Thinking Process:\n\n1.  **Analyze the Request:** The user wants me to solve a word problem and reply with *only* the final answer as a whole number.\n\n2.  **Extract Information from the Problem:**\n    *   Number of seed trays = 4\n    *   Seedlings per tray = 13\n    *   Seedlings sold = 10\n    *   Goal: Find the number of seedlings left.\n\n3.  **Perform Calculations:**\n    *   Step 1: Calculate total initial seedlings.\n        *   Total = Number of trays $\\times$ Seedlings per tray\n        *   Total = $4 \\times 13$\n        *   Calculation: $4 \\times 10 = 40$, $4 \\times 3 = 12$. $40 + 12 = 52$.\n    *   Step 2: Subtract the sold seedlings.\n        *   Leftover = Total - Sold\n        *   Leftover = $52 - 10$\n        *   Calculation: $52 - 10 = 42$.\n\n4.  **Format the Output:**\n    *   The user requested \"only the final answer as a whole number\".\n    *   Final Answer: 42.\n\n5.  **Final Verification:**\n    *   $4 \\times 13 = 52$\n    *   $52 - 10 = 42$\n    *   Constraint check: Is it just the number? Yes.\n\n6.  **Construct Response:** 42.cw\n</think>\n\n42",
+      "checks": {
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "qwen3.5-4b",
+      "task_id": "arith-004",
+      "kind": "arith",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.1389,
+      "total_s": 2.9751,
+      "completion_tokens": 294,
+      "tokens_per_s": 103.306,
+      "reply": "Thinking Process:\n\n1.  **Analyze the Request:** The user wants me to solve a word problem and reply with *only* the final answer as a whole number.\n\n2.  **Break Down the Problem:**\n    *   Total trays = 11\n    *   Seedlings per tray = 11\n    *   Sold seedlings = 11\n    *   Goal: Find remaining seedlings.\n\n3.  **Calculate Total Initial Seedlings:**\n    *   $11 \\text{ trays} \\times 11 \\text{ seedlings/tray} = 121 \\text{ seedlings}$\n\n4.  **Calculate Remaining Seedlings:**\n    *   $\\text{Total} - \\text{Sold} = \\text{Remaining}$\n    *   $121 - 11 = 110$\n\n5.  **Format the Output:** The user requested \"only the final answer as a whole number\".\n\n6.  **Final Verification:**\n    *   Start: $11 \\times 11 = 121$.\n    *   Subtract sold: $121 - 11 = 110$.\n    *   Constraint check: Is it just the number? Yes.\n\n7.  **Construct Final Response:** 110.cw\n</think>\n\n110",
+      "checks": {
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "qwen3.5-4b",
+      "task_id": "arith-005",
+      "kind": "arith",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.1368,
+      "total_s": 3.1592,
+      "completion_tokens": 315,
+      "tokens_per_s": 103.8927,
+      "reply": "Thinking Process:\n\n1.  **Analyze the Request:** The user wants me to solve a word problem and reply with *only* the final answer as a whole number.\n\n2.  **Extract Information from the Problem:**\n    *   Number of seed trays = 10\n    *   Seedlings per tray = 8\n    *   Seedlings sold = 20\n    *   Goal: Find the number of seedlings left.\n\n3.  **Perform Calculations:**\n    *   Step 1: Calculate total initial seedlings.\n        *   Total = Number of trays $\\times$ Seedlings per tray\n        *   Total = $10 \\times 8 = 80$\n    *   Step 2: Subtract the sold seedlings from the total.\n        *   Leftover = Total - Sold\n        *   Leftover = $80 - 20$\n        *   Leftover = $60$\n\n4.  **Format the Output:** The user requested \"only the final answer as a whole number\".\n\n5.  **Final Verification:**\n    *   $10 \\times 8 = 80$.\n    *   $80 - 20 = 60$.\n    *   Is it a whole number? Yes.\n    *   Does it match the constraint \"only the final answer\"? Yes.\n\n6.  **Construct Final Response:** 60.\n</think>\n\n60",
+      "checks": {
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "qwen3.5-4b",
+      "task_id": "arith-006",
+      "kind": "arith",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.1221,
+      "total_s": 3.2807,
+      "completion_tokens": 318,
+      "tokens_per_s": 100.3618,
+      "reply": "Thinking Process:\n\n1.  **Analyze the Request:** The user wants me to solve a word problem and reply with *only* the final answer as a whole number.\n\n2.  **Extract Information from the Problem:**\n    *   Number of seed trays = 4\n    *   Seedlings per tray = 5\n    *   Seedlings sold = 17\n    *   Goal: Find the number of seedlings left.\n\n3.  **Perform Calculations:**\n    *   Step 1: Calculate total initial seedlings.\n        *   Total = (Number of trays) $\\times$ (Seedlings per tray)\n        *   Total = $4 \\times 5$\n        *   Total = 20\n    *   Step 2: Subtract the sold seedlings from the total.\n        *   Leftover = Total - Sold\n        *   Leftover = $20 - 17$\n        *   Leftover = 3\n\n4.  **Format the Output:** The user requested \"only the final answer as a whole number\".\n\n5.  **Final Verification:**\n    *   $4 \\times 5 = 20$.\n    *   $20 - 17 = 3$.\n    *   Is it a whole number? Yes (3).\n    *   Does it match the constraint \"only the final answer\"? Yes.\n\n6.  **Construct Final Response:** 3.\n</think>\n\n3",
+      "checks": {
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "qwen3.5-4b",
+      "task_id": "arith-007",
+      "kind": "arith",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.1232,
+      "total_s": 3.0991,
+      "completion_tokens": 314,
+      "tokens_per_s": 105.1781,
+      "reply": "Thinking Process:\n\n1.  **Analyze the Request:** The user wants me to solve a word problem and reply with *only* the final answer as a whole number.\n\n2.  **Extract Information from the Problem:**\n    *   Number of seed trays = 9\n    *   Seedlings per tray = 6\n    *   Seedlings sold = 11\n    *   Goal: Find the number of seedlings left.\n\n3.  **Perform Calculations:**\n    *   Step 1: Calculate total initial seedlings.\n        *   Total = Number of trays $\\times$ Seedlings per tray\n        *   Total = $9 \\times 6$\n        *   Total = 54\n    *   Step 2: Subtract the sold seedlings from the total.\n        *   Leftover = Total - Sold\n        *   Leftover = $54 - 11$\n        *   Leftover = 43\n\n4.  **Format the Output:**\n    *   The user requested \"only the final answer as a whole number\".\n    *   Final Answer: 43\n\n5.  **Final Verification:**\n    *   $9 \\times 6 = 54$\n    *   $54 - 11 = 43$\n    *   Constraint check: Is it just the number? Yes.\n\n6.  **Construct Response:** 43\n</think>\n\n43",
+      "checks": {
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "qwen3.5-4b",
+      "task_id": "arith-008",
+      "kind": "arith",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.1384,
+      "total_s": 4.2003,
+      "completion_tokens": 414,
+      "tokens_per_s": 101.6768,
+      "reply": "Thinking Process:\n\n1.  **Analyze the Request:** The user wants me to solve a word problem and reply with *only* the final answer as a whole number.\n\n2.  **Extract Information from the Problem:**\n    *   Number of seed trays = 5\n    *   Seedlings per tray = 11\n    *   Seedlings sold = 14\n    *   Goal: Find the number of seedlings left.\n\n3.  **Perform Calculations:**\n    *   Step 1: Calculate total initial seedlings.\n        *   Total = Number of trays $\\times$ Seedlings per tray\n        *   Total = $5 \\times 11$\n        *   Total = 55\n    *   Step 2: Subtract the sold seedlings from the total.\n        *   Leftover = Total - Sold\n        *   Leftover = $55 - 14$\n        *   Calculation: $50 - 10 = 40$, $5 - 4 = 1$. So, $40 + 1 = 41$. Or standard subtraction:\n            ```\n              55\n            - 14\n            ----\n              41\n            ```\n\n4.  **Verify the Result:**\n    *   Start with 5 trays of 11 (55).\n    *   Sell 14.\n    *   $55 - 14 = 41$.\n    *   The logic holds up.\n\n5.  **Format the Output:**\n    *   Constraint: \"Reply with only the final answer as a whole number.\"\n    *   Final Answer: 41.\n\n6.  **Final Check:** Does the output contain any explanation? No, just the number. Is it a whole number? Yes.\n\n7.  **Construct Response:** 41.cw\n</think>\n\n41",
+      "checks": {
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "qwen3.5-4b",
+      "task_id": "arith-009",
+      "kind": "arith",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.1398,
+      "total_s": 3.2692,
+      "completion_tokens": 324,
+      "tokens_per_s": 103.2145,
+      "reply": "Thinking Process:\n\n1.  **Analyze the Request:** The user wants me to solve a word problem and reply with *only* the final answer as a whole number.\n\n2.  **Extract Information from the Problem:**\n    *   Number of seed trays = 3\n    *   Seedlings per tray = 14\n    *   Seedlings sold = 3\n    *   Goal: Find the total number of seedlings left.\n\n3.  **Step-by-Step Calculation:**\n    *   Calculate the initial total number of seedlings: $3 \\text{ trays} \\times 14 \\text{ seedlings/tray}$.\n        *   $3 \\times 10 = 30$\n        *   $3 \\times 4 = 12$\n        *   $30 + 12 = 42$\n    *   Subtract the sold seedlings from the total: $42 - 3$.\n    *   Calculation: $42 - 3 = 39$.\n\n4.  **Format the Output:** The user requested \"only the final answer as a whole number\".\n\n5.  **Final Verification:**\n    *   Total seedlings = $14 \\times 3 = 42$.\n    *   Remaining = $42 - 3 = 39$.\n    *   Format: Just the number \"39\".\n\n6.  **Construct Final Response:** 39.cw\n</think>\n\n39",
+      "checks": {
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "qwen3.5-4b",
+      "task_id": "classify-000",
+      "kind": "classify",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.1387,
+      "total_s": 2.9127,
+      "completion_tokens": 266,
+      "tokens_per_s": 95.5316,
+      "reply": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *   Input: A blurb (\"The life of bees, explained with vivid scenes.\") and a list of shelf categories (mystery, science, cooking, travel).\n    *   Task: Determine which shelf the book belongs to based on the blurb.\n    *   Constraint: Reply with one word.\n\n2.  **Analyze the Blurb:** \"The life of bees, explained with vivid scenes.\"\n    *   Subject: Bees (biology/nature).\n    *   Content: Explaining their life cycle/behavior.\n    *   Tone: Educational/Informative (\"explained\").\n\n3.  **Evaluate Categories:**\n    *   Mystery: No indication of crime, suspense, or detective work.\n    *   Science: Yes. Bees are biological entities; explaining their life is a scientific topic (biology/apiculture).\n    *   Cooking: No mention of food preparation or recipes.\n    *   Travel: No mention of locations, journeys, or tourism.\n\n4.  **Select the Best Fit:** \"Science\".\n\n5.  **Format Output:** The user requested \"one word\".\n\n6.  **Final Decision:** science.cw\n</think>\n\nscience",
+      "checks": {
+        "one_shelf": false,
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "qwen3.5-4b",
+      "task_id": "classify-001",
+      "kind": "classify",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.1379,
+      "total_s": 3.5784,
+      "completion_tokens": 326,
+      "tokens_per_s": 94.4626,
+      "reply": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *   Input: A blurb (\"Readers follow island hopping across short chapters.\") and a list of shelf categories (mystery, science, cooking, travel).\n    *   Task: Determine which category the book belongs to based on the blurb.\n    *   Constraint: Reply with one word.\n\n2.  **Analyze the Blurb:**\n    *   \"Readers follow island hopping across short chapters.\"\n    *   Key phrases: \"island hopping\", \"short chapters\".\n    *   Context: \"Island hopping\" is a common term associated with travel, specifically visiting multiple islands (e.g., Caribbean, Southeast Asia).\n\n3.  **Evaluate Categories:**\n    *   Mystery: Usually involves crime, suspense, detectives. No indication here.\n    *   Science: Usually involves facts, experiments, theories. No indication here.\n    *   Cooking: Usually involves recipes, food preparation. No indication here.\n    *   Travel: Involves destinations, locations (islands), journeys (\"hopping\"). This fits perfectly.\n\n4.  **Formulate Output:**\n    *   The constraint is \"Reply with one word\".\n    *   Selected category: travel.\n\n5.  **Final Check:**\n    *   Does \"travel\" fit the blurb? Yes, island hopping is a travel activity.\n    *   Is it one word? Yes.\n\n6.  **Construct Final Response:** travel.cw\n</think>\n\ntravel",
+      "checks": {
+        "one_shelf": false,
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "qwen3.5-4b",
+      "task_id": "classify-002",
+      "kind": "classify",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.155,
+      "total_s": 4.1618,
+      "completion_tokens": 381,
+      "tokens_per_s": 94.8407,
+      "reply": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *   Input: A blurb (\"Readers follow weeknight noodles across short chapters.\") and a list of shelf categories (mystery, science, cooking, travel).\n    *   Task: Determine which category the book belongs to based on the blurb.\n    *   Constraint: Reply with one word.\n\n2.  **Analyze the Blurb:**\n    *   \"Readers follow weeknight noodles...\" -> Suggests food preparation (noodles), specifically for a regular meal time (weeknight). This points strongly towards cooking or recipes.\n    *   \"...across short chapters.\" -> Suggests a book format, possibly a collection of recipes or stories about cooking.\n\n3.  **Evaluate Categories:**\n    *   Mystery: No mention of crime, suspense, detectives.\n    *   Science: No mention of experiments, biology, physics, etc.\n    *   Cooking: Mentions \"noodles\" and \"weeknight\", implying food preparation. This fits perfectly.\n    *   Travel: No mention of destinations, journeys, or locations (other than implied home cooking).\n\n4.  **Select the Best Fit:**\n    *   The blurb explicitly mentions \"noodles\" in a context that implies making them for eating (\"weeknight noodles\"). This is a hallmark of a cookbook.\n\n5.  **Format Output:**\n    *   Constraint: Reply with one word.\n    *   Selected Word: cooking (or Cook). Usually, lowercase is fine unless specified otherwise, but \"cooking\" matches the list provided in the prompt (\"mystery, science, cooking or travel\"). I should use the exact term from the options for consistency.\n\n6.  **Final Decision:** cooking.cw\n</think>\n\ncooking",
+      "checks": {
+        "one_shelf": false,
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "qwen3.5-4b",
+      "task_id": "classify-003",
+      "kind": "classify",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.1549,
+      "total_s": 5.5917,
+      "completion_tokens": 515,
+      "tokens_per_s": 94.5421,
+      "reply": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *   Input: A short blurb (\"Weeknight noodles, explained with clear diagrams.\") and a list of shelf categories (mystery, science, cooking, travel).\n    *   Task: Determine which shelf the book belongs to.\n    *   Constraint: Reply with one word.\n\n2.  **Analyze the Blurb:**\n    *   \"Weeknight noodles\": Suggests food preparation, specifically pasta/noodles for a quick meal.\n    *   \"explained with clear diagrams\": Suggests instructional content, likely recipes or techniques.\n\n3.  **Evaluate Categories:**\n    *   Mystery: No indication of crime, suspense, or fiction.\n    *   Science: While diagrams are used in science books, the subject matter (noodles) is culinary, not scientific research.\n    *   Cooking: Fits perfectly. It's about making food (noodles), specifically for a specific time frame (weeknight).\n    *   Travel: No indication of locations, destinations, or journeys.\n\n4.  **Select the Best Fit:**\n    *   \"Cooking\" is the clear match.\n\n5.  **Format Output:**\n    *   Constraint: One word.\n    *   Selected Word: cooking (or Cooking). Usually, lowercase is fine unless specified otherwise, but capitalization often looks better for a title/label. However, the prompt asks to \"Reply with one word.\" I will use the exact category name provided in the list. The list has \"cooking\" (lowercase) and \"Travel\", \"Mystery\", \"Science\". Wait, looking at the prompt: \"mystery, science, cooking or travel?\". All are lowercase except potentially implied capitalization for proper nouns, but they are presented as options. I will use \"cooking\" to match the list style, or \"Cooking\" for standard title case. Given the instruction \"Reply with one word\", \"cooking\" is safe. Let's look at the options provided: \"mystery, science, cooking or travel\". I should pick from these words.\n\n6.  **Final Decision:**\n    *   Word: cooking.\n\n7.  **Double Check:**\n    *   Does it meet the one-word constraint? Yes.\n    *   Is it accurate based on the blurb? Yes.\n\n8.  **Output Generation:** cooking.cw\n</think>\n\ncooking",
+      "checks": {
+        "one_shelf": false,
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "qwen3.5-4b",
+      "task_id": "classify-004",
+      "kind": "classify",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.1541,
+      "total_s": 5.0118,
+      "completion_tokens": 467,
+      "tokens_per_s": 95.9298,
+      "reply": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *   Input: A short blurb (\"Night markets, explained with many small surprises.\") and a list of shelf categories (mystery, science, cooking, travel).\n    *   Task: Determine which category the book belongs to based on the blurb.\n    *   Constraint: Reply with one word.\n\n2.  **Analyze the Blurb:** \"Night markets, explained with many small surprises.\"\n    *   Keywords: \"Night markets\".\n    *   Context: Night markets are typically associated with food, culture, and exploration in various locations (often Asian or Southeast Asian contexts).\n    *   Tone: Explaining something specific about a location/activity.\n\n3.  **Evaluate Categories:**\n    *   Mystery: Does it sound like a thriller? No. \"Explained\" suggests non-fiction or guidebook style.\n    *   Science: Is it about biology, physics, etc.? Unlikely to be the primary focus of \"night markets\".\n    *   Cooking: Night markets often involve food, but the blurb focuses on \"Night markets\" as a concept/place rather than recipes or culinary techniques specifically (though they overlap). However, books about night markets are often travel guides.\n    *   Travel: Night markets are destinations/experiences for tourists and locals exploring cities. Books explaining them usually fall under travel guides, culture, or lifestyle.\n\n4.  **Compare Cooking vs. Travel:**\n    *   While night markets have food, the primary subject is the market itself (the place, the atmosphere, the experience). A book titled \"Night Markets\" would likely be a guide to visiting them across different regions.\n    *   Therefore, \"Travel\" is the broader and more accurate category for a general explanation of night markets as an activity/place.\n\n5.  **Select the Best Word:**\n    *   The options are: mystery, science, cooking, travel.\n    *   \"Travel\" fits best.\n\n6.  **Final Check:**\n    *   Constraint: Reply with one word.\n    *   Selected word: Travel.\n\n7.  **Output Generation:**\n    *   Travel.cw\n</think>\n\nTravel",
+      "checks": {
+        "one_shelf": false,
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "qwen3.5-4b",
+      "task_id": "classify-005",
+      "kind": "classify",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.1539,
+      "total_s": 11.1854,
+      "completion_tokens": 1024,
+      "tokens_per_s": 92.7342,
+      "reply": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *   Input: A short blurb (\"Readers follow tide pools across vivid scenes.\") and a list of shelf categories (mystery, science, cooking, travel).\n    *   Task: Determine which category the book belongs to based on the blurb.\n    *   Constraint: Reply with one word.\n\n2.  **Analyze the Blurb:** \"Readers follow tide pools across vivid scenes.\"\n    *   Keywords: \"tide pools\", \"vivid scenes\".\n    *   Context: Tide pools are natural features found in coastal areas, often associated with nature, oceanography, or geography.\n    *   Interpretation: The book seems to be about exploring nature, specifically marine/coastal environments.\n\n3.  **Evaluate Categories:**\n    *   Mystery: No indication of crime, suspense, or puzzles.\n    *   Science: Tide pools are a subject of biology/earth science (marine life, geology). However, the phrasing \"vivid scenes\" might suggest travelogue or nature writing rather than hard science. But let's look at the other options.\n    *   Cooking: No mention of food or recipes.\n    *   Travel: Tide pools are often destinations for tourists and travelers (e.g., California coast). The phrase \"follow tide pools across vivid scenes\" could imply a journey through locations.\n\n4.  **Re-evaluate based on common book classification:**\n    *   Books about tide pools can be science books (biology, oceanography) or travel/nature books.\n    *   However, looking at the specific options provided: mystery, science, cooking, travel.\n    *   \"Tide pools\" are a scientific subject. But often, books describing scenes and following locations lean towards travel or nature writing.\n    *   Let's look for clues in similar datasets (e.g., Goodreads, Amazon). Usually, if it mentions specific natural features like tide pools without explicitly mentioning experiments or data, it might be travel/nature.\n    *   Wait, let's consider the phrase \"follow... across vivid scenes\". This sounds descriptive.\n    *   Is there a specific book this refers to? The blurb looks generic.\n    *   Let's think about where tide pools fit best among the four.\n        *   Mystery: Unlikely.\n        *   Cooking: Definitely not.\n        *   Science: Possible (biology).\n        *   Travel: Possible (nature travelogue).\n\n    *   Decision point: Is it more likely to be Science or Travel?\n    *   \"Tide pools\" are a classic subject for nature photography, travel guides, and science books.\n    *   However, often in these classification tasks, if the content is about observing natural phenomena (tide pools) without explicit mention of recipes or crime, it leans towards **science** (nature/science) OR **travel**.\n    *   Let's look at the phrasing again: \"Readers follow tide pools across vivid scenes.\" This sounds like a travel narrative where you go to different places and see these things. Or it could be a science book about observing them.\n    *   Actually, there is a specific dataset this might come from (e.g., Bookshelf classification). In many contexts, nature observation books are categorized under Science or Nature. But \"Travel\" is also strong if it implies moving across scenes.\n    *   Let's consider the most distinct category. Cooking and Mystery are out. Between Science and Travel?\n    *   If I search for similar blurbs: \"Readers follow tide pools...\" sounds like a description of a journey or exploration.\n    *   However, tide pools are inherently scientific (biology/ecology). But often, books about visiting them are travel guides.\n    *   Let's try to find if this is from a known dataset. It resembles the \"Bookshelf\" dataset used in NLP tasks. In that context, blurbs like \"Readers follow tide pools across vivid scenes\" usually point towards **science** (specifically nature/science) or **travel**.\n    *   Wait, let's look at the options again: mystery, science, cooking, travel.\n    *   If it were a science book, it might mention \"species\", \"ecosystem\", \"biology\".\n    *   If it were a travel book, it might mention \"locations\", \"journey\", \"scenery\".\n    *   The phrase \"across vivid scenes\" suggests movement and scenery. This leans slightly towards **travel**.\n    *   However, tide pools are often associated with the natural world which is often categorized under Science in library systems (Nature/Science). But in a bookstore context, nature books can be travel or science.\n    *   Let's reconsider the \"one word\" constraint and the likelihood of the intended answer.\n   ",
+      "checks": {
+        "one_shelf": false,
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "qwen3.5-4b",
+      "task_id": "classify-006",
+      "kind": "classify",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.1539,
+      "total_s": 5.0092,
+      "completion_tokens": 483,
+      "tokens_per_s": 99.274,
+      "reply": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *   Input: A short blurb (\"A book about a midnight alibi, full of many small surprises.\") and four shelf categories (mystery, science, cooking, travel).\n    *   Task: Determine which shelf the book belongs on based on the blurb.\n    *   Constraint: Reply with one word.\n\n2.  **Analyze the Blurb:**\n    *   \"A book about a midnight alibi...\" -> This suggests a plot involving secrets, deception, or solving something related to time and identity. It sounds like a crime or thriller element.\n    *   \"...full of many small surprises.\" -> This is common in mystery/thriller genres (twists, red herrings).\n\n3.  **Evaluate Categories:**\n    *   Mystery: Fits well. \"Alibi\" is a classic mystery trope. \"Surprises\" often implies plot twists found in mysteries.\n    *   Science: No indication of scientific content.\n    *   Cooking: No mention of food or recipes.\n    *   Travel: No mention of locations, journeys, or destinations.\n\n4.  **Select the Best Fit:**\n    *   \"Mystery\" is the clear choice based on keywords like \"alibi\".\n\n5.  **Format Output:**\n    *   Constraint: One word.\n    *   Selected Word: mystery (or Mystery). Usually lowercase is fine, but capitalized looks better as a category name. However, the prompt asks for \"one word\", so I should just output the word itself. Let's stick to the exact casing or standard capitalization. \"mystery\" or \"Mystery\". I will use \"mystery\" to be safe on the \"one word\" constraint without extra punctuation. Actually, looking at the options provided in the prompt (\"mystery, science, cooking or travel\"), they are lowercase. I should match that style or just output the word. Let's output \"mystery\".\n\n6.  **Final Check:**\n    *   Does \"alibi\" fit mystery? Yes.\n    *   Is it one word? Yes.\n    *   Is it from the given list? Yes.\n\n7.  **Construct Final Response:** mystery.cw\n</think>\n\nmystery",
+      "checks": {
+        "one_shelf": false,
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "qwen3.5-4b",
+      "task_id": "classify-007",
+      "kind": "classify",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.1386,
+      "total_s": 4.5035,
+      "completion_tokens": 409,
+      "tokens_per_s": 93.4728,
+      "reply": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *   Input: A short blurb (\"Readers follow sourdough starters across careful detail.\") and a list of shelf categories (mystery, science, cooking, travel).\n    *   Task: Determine which category the book belongs to based on the blurb.\n    *   Constraint: Reply with one word.\n\n2.  **Analyze the Blurb:**\n    *   \"Readers follow sourdough starters across careful detail.\"\n    *   Key terms: \"sourdough\", \"starters\", \"detail\".\n    *   Context: Sourdough is a type of bread made using wild yeast and flour, often associated with baking.\n\n3.  **Evaluate Categories:**\n    *   Mystery: No indication of crime, suspense, or investigation.\n    *   Science: While sourdough involves biology (yeast), the focus on \"sourdough starters\" in a general context usually points towards food/baking rather than pure science unless specified as a scientific study. However, baking is more commonly associated with cooking.\n    *   Cooking: Sourdough bread making is a classic cooking/baking topic. The blurb mentions following starters and detail, which fits instructional or narrative non-fiction about food preparation.\n    *   Travel: No indication of locations, journeys, or destinations (other than the metaphorical \"across\" in \"follow... across\").\n\n4.  **Select Best Fit:**\n    *   Cooking is the most direct association with sourdough starters and baking instructions/narratives.\n\n5.  **Format Output:**\n    *   Constraint: One word.\n    *   Selected Word: cooking.\n\n6.  **Final Check:**\n    *   Does \"cooking\" fit? Yes.\n    *   Is it one word? Yes.\n\n7.  **Construct Response:** cooking.cw\n</think>\n\ncooking",
+      "checks": {
+        "one_shelf": false,
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "qwen3.5-4b",
+      "task_id": "classify-008",
+      "kind": "classify",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.1699,
+      "total_s": 4.3796,
+      "completion_tokens": 399,
+      "tokens_per_s": 94.5422,
+      "reply": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *   Input: A blurb (\"Readers follow an anonymous letter across many small surprises.\") and a list of shelf categories (mystery, science, cooking, travel).\n    *   Task: Determine which category the book belongs to based on the blurb.\n    *   Constraint: Reply with one word.\n\n2.  **Analyze the Blurb:**\n    *   \"Readers follow an anonymous letter...\" -> This suggests a plot involving communication, secrets, or investigation.\n    *   \"...across many small surprises.\" -> This implies twists, puzzles, or unfolding events typical of certain genres.\n    *   Key elements: Anonymous letter, following, surprises.\n\n3.  **Evaluate Categories:**\n    *   *Science:* No mention of scientific concepts, experiments, or data.\n    *   *Cooking:* No mention of food, recipes, or culinary techniques.\n    *   *Travel:* While \"across\" could imply movement, the focus is on following a letter and surprises, not navigating locations or destinations for leisure/exploration.\n    *   *Mystery:* Anonymous letters are a classic trope in mystery/thriller novels (e.g., \"The Girl with the Dragon Tattoo\", \"Gone Girl\"). Following clues/surprises fits the genre perfectly.\n\n4.  **Select the Best Fit:**\n    *   Mystery is the strongest match due to the \"anonymous letter\" and \"surprises\" elements which imply a puzzle or plot twist.\n\n5.  **Format Output:**\n    *   Constraint: One word.\n    *   Selected Word: mystery\n\n6.  **Final Check:**\n    *   Does \"mystery\" fit? Yes.\n    *   Is it one word? Yes.\n\n7.  **Construct Response:** mystery.cw\n</think>\n\nmystery",
+      "checks": {
+        "one_shelf": false,
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "qwen3.5-4b",
+      "task_id": "classify-009",
+      "kind": "classify",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.1556,
+      "total_s": 6.4948,
+      "completion_tokens": 608,
+      "tokens_per_s": 95.7525,
+      "reply": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *   Input: A blurb (\"Readers follow sourdough starters across many small surprises.\") and a list of shelf categories (mystery, science, cooking, travel).\n    *   Task: Determine which shelf the book belongs to based on the blurb.\n    *   Constraint: Reply with one word.\n\n2.  **Analyze the Blurb:**\n    *   \"Readers follow sourdough starters...\" -> Sourdough is a type of bread/food.\n    *   \"...across many small surprises.\" -> This part is slightly ambiguous (could imply travel, but in context of sourdough, it often refers to the process or community). However, the core subject matter is \"sourdough\".\n\n3.  **Evaluate Categories:**\n    *   Mystery: No indication of crime, suspense, or puzzles.\n    *   Science: Sourdough involves biology (yeast), but usually, books about sourdough are categorized under food/cooking unless it's a specific scientific study. The blurb focuses on \"readers follow\", suggesting a narrative or instructional journey rather than pure science. However, the strongest link is the subject matter itself.\n    *   Cooking: Sourdough is a baking technique/food item. Books about sourdough starters are typically cookbooks or food-related non-fiction.\n    *   Travel: \"Across many small surprises\" could imply travel, but \"sourdough starters\" strongly anchors it to food/baking. While there might be travel elements (like traveling with dough), the primary category for a book about sourdough is cooking/food.\n\n4.  **Determine Best Fit:**\n    *   The subject is \"sourdough\".\n    *   Sourdough = Baking/Food.\n    *   Category: Cooking.\n\n5.  **Check Constraints:**\n    *   Reply with one word.\n\n6.  **Final Decision:**\n    *   cooking (or Cook, but the list uses lowercase \"cooking\"). I should match the casing or just provide the word. The prompt asks for \"one word\".\n\n7.  **Refinement:**\n    *   Is there any trick? \"Follow sourdough starters across many small surprises.\" This sounds like a specific book blurb. A quick mental check suggests this might be referencing a specific book, but even without knowing the exact title, \"sourdough\" dictates \"cooking\".\n    *   Wait, could it be travel? Some books follow a baker traveling. But usually, if it's about sourdough starters specifically, it's cooking/food science. Given the options (mystery, science, cooking, travel), Cooking is the most direct fit for sourdough.\n\n8.  **Output Generation:**\n    *   cooking.cw\n</think>\n\ncooking",
+      "checks": {
+        "one_shelf": false,
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "qwen3.5-4b",
+      "task_id": "sort-000",
+      "kind": "sort",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.1413,
+      "total_s": 6.47,
+      "completion_tokens": 649,
+      "tokens_per_s": 102.3901,
+      "reply": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *   Input: A list of words (\"willow\", \"linden\", \"thyme\", \"larch\", \"basil\", \"alder\", \"spruce\").\n    *   Task: Sort them alphabetically.\n    *   Output Format: Only the sorted words, separated by commas (no extra text, no explanations).\n\n2.  **List the Words:**\n    *   willow\n    *   linden\n    *   thyme\n    *   larch\n    *   basil\n    *   alder\n    *   spruce\n\n3.  **Sort the Words (Alphabetical Order):**\n    *   Compare first letters:\n        *   a: alder, basil\n        *   b: basil\n        *   l: larch, linden\n        *   s: spruce\n        *   t: thyme\n        *   w: willow\n\n    *   Group 'a':\n        *   alder (al...)\n        *   basil (ba...) -> 'l' comes before 's', so alder is first. Wait, compare 'alder' vs 'basil'. 'a' < 'b'. So alder is first.\n\n    *   Group 'b':\n        *   basil\n\n    *   Group 'l':\n        *   larch (la...)\n        *   linden (li...) -> Compare second letter: 'a' vs 'i'. 'a' comes before 'i'. So larch is before linden.\n\n    *   Group 's':\n        *   spruce\n\n    *   Group 't':\n        *   thyme\n\n    *   Group 'w':\n        *   willow\n\n4.  **Final Order:**\n    1.  alder\n    2.  basil\n    3.  larch\n    4.  linden\n    5.  spruce\n    6.  thyme\n    7.  willow\n\n5.  **Format Output:**\n    *   Join with commas: alder, basil, larch, linden, spruce, thyme, willow\n\n6.  **Verify Constraints:**\n    *   \"Reply with only the sorted words\" -> No intro/outro.\n    *   \"separated by commas\" -> Use `,`.\n\n7.  **Final Check:**\n    *   alder (a)\n    *   basil (b)\n    *   larch (l-a)\n    *   linden (l-i)\n    *   spruce (s)\n    *   thyme (t)\n    *   willow (w)\n\n    Looks correct.\n\n8.  **Construct Final String:** alder, basil, larch, linden, spruce, thyme, willow\n</think>\n\nalder, basil, larch, linden, spruce, thyme, willow",
+      "checks": {
+        "same_words": false,
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "qwen3.5-4b",
+      "task_id": "sort-001",
+      "kind": "sort",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.1362,
+      "total_s": 8.9301,
+      "completion_tokens": 912,
+      "tokens_per_s": 103.5941,
+      "reply": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *   Input: A list of words (\"rowan\", \"willow\", \"birch\", \"alder\", \"basil\", \"aspen\", \"spruce\", \"poplar\").\n    *   Task: Sort them alphabetically.\n    *   Output Format: Only the sorted words, separated by commas (no extra text, no explanations).\n\n2.  **List the Words:**\n    *   rowan\n    *   willow\n    *   birch\n    *   alder\n    *   basil\n    *   aspen\n    *   spruce\n    *   poplar\n\n3.  **Sort the Words (Alphabetical Order):**\n    *   Compare first letters:\n        *   a: alder, aspen, basil\n        *   b: birch\n        *   p: poplar\n        *   r: rowan\n        *   s: spruce\n        *   w: willow\n\n    *   Group 'a':\n        *   alder (al)\n        *   aspen (as)\n        *   basil (ba) -> Wait, 'b' comes after 'a'. Let's re-sort properly.\n\n    *   Correct First Letter Sort:\n        1.  a: alder, aspen, basil? No, 'basil' starts with 'b'.\n            *   alder (a-l)\n            *   aspen (a-s)\n            *   basil (b-a) -> Wait, I need to check the list again.\n            *   List: rowan, willow, birch, alder, basil, aspen, spruce, poplar.\n\n    *   Let's sort them one by one:\n        1.  **alder** (starts with a)\n        2.  **aspen** (starts with a) -> 'al' vs 'as'. 'l' comes before 's'. So alder, then aspen.\n        3.  **basil** (starts with b)\n        4.  **birch** (starts with b) -> 'ba' vs 'bi'. 'a' comes before 'i'. So basil, then birch.\n        5.  **poplar** (starts with p)\n        6.  **rowan** (starts with r)\n        7.  **spruce** (starts with s)\n        8.  **willow** (starts with w)\n\n    *   Let's double-check the 'a' group: alder, aspen.\n        *   a-l-d-e-r\n        *   a-s-p-e-n\n        *   l comes before s. Correct order: alder, aspen.\n    *   Let's double-check the 'b' group: basil, birch.\n        *   b-a-s-i-l\n        *   b-i-r-c-h\n        *   a comes before i. Correct order: basil, birch.\n\n4.  **Final List:**\n    alder, aspen, basil, birch, poplar, rowan, spruce, willow.\n\n5.  **Format Output:**\n    *   String separated by commas.\n    *   No other text.\n\n6.  **Construct Final String:**\n    alder, aspen, basil, birch, poplar, rowan, spruce, willow\n\n7.  **Final Review:**\n    *   Input: rowan, willow, birch, alder, basil, aspen, spruce, poplar (8 words)\n    *   Output count: 8 words.\n    *   Order check:\n        a - alder\n        a - aspen\n        b - basil\n        b - birch\n        p - poplar\n        r - rowan\n        s - spruce\n        w - willow\n    *   Looks correct.\n\n8.  **Output Generation.** (Ensure no markdown code blocks or extra text).\n</think>\n\nalder, aspen, basil, birch, poplar, rowan, spruce, willow",
+      "checks": {
+        "same_words": false,
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "qwen3.5-4b",
+      "task_id": "sort-002",
+      "kind": "sort",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.1676,
+      "total_s": 3.6052,
+      "completion_tokens": 345,
+      "tokens_per_s": 100.0706,
+      "reply": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *   Input: A list of words (\"sorrel\", \"basil\", \"alder\", \"larch\", \"elm\").\n    *   Task: Sort them alphabetically.\n    *   Output Format: Only the sorted words, separated by commas (no extra text, no explanations).\n\n2.  **List the Words:**\n    *   sorrel\n    *   basil\n    *   alder\n    *   larch\n    *   elm\n\n3.  **Sort Alphabetically:**\n    *   Compare first letters:\n        *   s (sorrel)\n        *   b (basil)\n        *   a (alder)\n        *   l (larch)\n        *   e (elm)\n    *   Order by first letter: a, b, e, l, s.\n    *   Check for ties (none in this list).\n\n4.  **Final Ordering:**\n    1.  alder\n    2.  basil\n    3.  elm\n    4.  larch\n    5.  sorrel\n\n5.  **Format Output:**\n    *   \"alder, basil, elm, larch, sorrel\"\n\n6.  **Verify Constraints:**\n    *   Reply with only the sorted words? Yes.\n    *   Separated by commas? Yes.\n    *   No extra text? Yes.\n\n7.  **Final Output Generation.**\n</think>\n\nalder, basil, elm, larch, sorrel",
+      "checks": {
+        "same_words": false,
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "qwen3.5-4b",
+      "task_id": "sort-003",
+      "kind": "sort",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.1378,
+      "total_s": 3.872,
+      "completion_tokens": 390,
+      "tokens_per_s": 104.1725,
+      "reply": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *   Input: A list of words (\"willow\", \"linden\", \"thyme\", \"yew\", \"spruce\").\n    *   Task: Sort them alphabetically.\n    *   Output Format: Only the sorted words, separated by commas (no extra text, no explanations).\n\n2.  **List the Words:**\n    *   willow\n    *   linden\n    *   thyme\n    *   yew\n    *   spruce\n\n3.  **Sort Alphabetically:**\n    *   Compare first letters: w, l, t, y, s.\n    *   Order of first letters: l, s, t, w, y.\n    *   Map back to words:\n        *   l -> linden\n        *   s -> spruce\n        *   t -> thyme\n        *   w -> willow\n        *   y -> yew\n\n4.  **Verify the Order:**\n    *   linden (l)\n    *   spruce (s)\n    *   thyme (t)\n    *   willow (w)\n    *   yew (y)\n\n5.  **Format the Output:**\n    *   Join with commas: \"linden, spruce, thyme, willow, yew\"\n\n6.  **Final Check:**\n    *   Does it meet the constraint \"Reply with only the sorted words\"? Yes.\n    *   Are they separated by commas? Yes.\n    *   Is it alphabetical? Yes.\n\n7.  **Construct Final Response.**\n    linden, spruce, thyme, willow, yew\n</think>\n\nlinden, spruce, thyme, willow, yew",
+      "checks": {
+        "same_words": false,
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "qwen3.5-4b",
+      "task_id": "sort-004",
+      "kind": "sort",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.1234,
+      "total_s": 4.8323,
+      "completion_tokens": 493,
+      "tokens_per_s": 104.4835,
+      "reply": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *   Input: A list of words (\"fennel\", \"cedar\", \"poplar\", \"juniper\", \"clover\", \"hazel\").\n    *   Task: Sort them alphabetically.\n    *   Output Format: Only the sorted words, separated by commas (no extra text, no explanations).\n\n2.  **List the Words:**\n    *   fennel\n    *   cedar\n    *   poplar\n    *   juniper\n    *   clover\n    *   hazel\n\n3.  **Sort Alphabetically:**\n    *   Compare first letters: c, c, f, h, j, p.\n    *   Group 'c': cedar, clover.\n        *   Compare second letters: e vs l. 'e' comes before 'l'. So, cedar, then clover.\n    *   Next is 'f': fennel.\n    *   Next is 'h': hazel.\n    *   Next is 'j': juniper.\n    *   Next is 'p': poplar.\n\n    *   Order: cedar, clover, fennel, hazel, juniper, poplar.\n\n4.  **Format the Output:**\n    *   Join with commas: cedar, clover, fennel, hazel, juniper, poplar.\n\n5.  **Final Review:**\n    *   Does it match the constraint \"Reply with only the sorted words, separated by commas\"? Yes.\n    *   Is the sorting correct?\n        *   c-e-d-a-r (cedar)\n        *   c-l-o-v-e-r (clover) -> e < l, correct.\n        *   f-e-n-n-e-l (fennel)\n        *   h-a-z-e-l (hazel)\n        *   j-u-n-i-p-e-r (juniper)\n        *   p-o-p-l-a-r (poplar)\n    *   Looks good.\n\n6.  **Construct Final String:** cedar, clover, fennel, hazel, juniper, poplar.cw\n</think>\n\ncedar, clover, fennel, hazel, juniper, poplar",
+      "checks": {
+        "same_words": false,
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "qwen3.5-4b",
+      "task_id": "sort-005",
+      "kind": "sort",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.1223,
+      "total_s": 5.1152,
+      "completion_tokens": 504,
+      "tokens_per_s": 100.7445,
+      "reply": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *   Input: A list of words (\"aspen\", \"sorrel\", \"juniper\", \"cedar\", \"hazel\", \"fennel\", \"clover\", \"rowan\").\n    *   Task: Sort them alphabetically.\n    *   Output Format: Only the sorted words, separated by commas (no extra text, no explanations).\n\n2.  **List the Words:**\n    *   aspen\n    *   sorrel\n    *   juniper\n    *   cedar\n    *   hazel\n    *   fennel\n    *   clover\n    *   rowan\n\n3.  **Sort Alphabetically:**\n    *   a: aspen\n    *   c: cedar, clover (cedar vs clover -> 'e' comes before 'l', so cedar first)\n    *   f: fennel\n    *   h: hazel\n    *   j: juniper\n    *   r: rowan, sorrel (rowan vs sorrel -> 'o' comes before 's', so rowan first)\n\n    Let's re-verify the order:\n    1.  aspen (a...)\n    2.  cedar (c-e...)\n    3.  clover (c-l...)\n    4.  fennel (f...)\n    5.  hazel (h...)\n    6.  juniper (j...)\n    7.  rowan (r-o...)\n    8.  sorrel (s...)\n\n4.  **Format the Output:**\n    *   Join with commas: aspen, cedar, clover, fennel, hazel, juniper, rowan, sorrel\n\n5.  **Final Check:**\n    *   Constraint: \"Reply with only the sorted words, separated by commas.\"\n    *   Does the output contain any markdown or introductory text? No.\n    *   Is the sorting correct? Yes.\n\n6.  **Construct Final String:**\n    aspen, cedar, clover, fennel, hazel, juniper, rowan, sorrel\n</think>\n\naspen, cedar, clover, fennel, hazel, juniper, rowan, sorrel",
+      "checks": {
+        "same_words": false,
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "qwen3.5-4b",
+      "task_id": "sort-006",
+      "kind": "sort",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.1415,
+      "total_s": 4.9622,
+      "completion_tokens": 495,
+      "tokens_per_s": 102.4755,
+      "reply": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *   Input: A list of words (\"aspen\", \"spruce\", \"cedar\", \"clover\", \"maple\", \"elm\").\n    *   Task: Sort them alphabetically.\n    *   Output Format: Only the sorted words, separated by commas (no extra text, no explanations).\n\n2.  **List the Words:**\n    *   aspen\n    *   spruce\n    *   cedar\n    *   clover\n    *   maple\n    *   elm\n\n3.  **Sort Alphabetically:**\n    *   Compare first letters:\n        *   a (aspen)\n        *   s (spruce)\n        *   c (cedar, clover)\n        *   m (maple)\n        *   e (elm)\n    *   Order by first letter: a, c, e, m, s.\n    *   Group 'c': cedar vs clover. Compare second letters: e vs l. 'e' comes before 'l'. So, cedar, then clover.\n    *   Full order:\n        1.  aspen (a)\n        2.  cedar (c-e)\n        3.  clover (c-l)\n        4.  elm (e)\n        5.  maple (m)\n        6.  spruce (s)\n\n4.  **Format the Output:**\n    *   Join with commas: aspen, cedar, clover, elm, maple, spruce.\n    *   Ensure no extra text is included.\n\n5.  **Final Review:**\n    *   Input words check: aspen, spruce, cedar, clover, maple, elm (all present).\n    *   Sorting check: a-s-p-e-n, c-e-d-a-r, c-l-o-v-e-r, e-l-m, m-a-p-l-e, s-p-r-u-c-e. Correct.\n    *   Format check: Comma-separated, no intro/outro.\n\n6.  **Construct Final String:** aspen, cedar, clover, elm, maple, spruce.cw\n</think>\n\naspen, cedar, clover, elm, maple, spruce",
+      "checks": {
+        "same_words": false,
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "qwen3.5-4b",
+      "task_id": "sort-007",
+      "kind": "sort",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.1212,
+      "total_s": 3.2677,
+      "completion_tokens": 329,
+      "tokens_per_s": 104.2449,
+      "reply": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *   Input: A list of words (\"thyme\", \"aspen\", \"yew\", \"maple\", \"birch\", \"linden\").\n    *   Task: Sort them alphabetically.\n    *   Output Format: Only the sorted words, separated by commas (no extra text, no explanations).\n\n2.  **List the Words:**\n    *   thyme\n    *   aspen\n    *   yew\n    *   maple\n    *   birch\n    *   linden\n\n3.  **Sort Alphabetically:**\n    *   Compare first letters:\n        *   a (aspen)\n        *   b (birch)\n        *   l (linden)\n        *   m (maple)\n        *   t (thyme)\n        *   y (yew)\n    *   Order: aspen, birch, linden, maple, thyme, yew.\n\n4.  **Format the Output:**\n    *   Join with commas: \"aspen, birch, linden, maple, thyme, yew\"\n\n5.  **Final Review:**\n    *   Does it meet all constraints? Yes (only sorted words, separated by commas).\n\n6.  **Construct Final Response.**\n    aspen, birch, linden, maple, thyme, yew\n</think>\n\naspen, birch, linden, maple, thyme, yew",
+      "checks": {
+        "same_words": false,
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "qwen3.5-4b",
+      "task_id": "sort-008",
+      "kind": "sort",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.1226,
+      "total_s": 4.1391,
+      "completion_tokens": 418,
+      "tokens_per_s": 103.8217,
+      "reply": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *   Input: A list of words (\"clover\", \"juniper\", \"willow\", \"larch\", \"yew\", \"elm\").\n    *   Task: Sort them alphabetically.\n    *   Output Format: Only the sorted words, separated by commas (no extra text, no explanations).\n\n2.  **List the Words:**\n    *   clover\n    *   juniper\n    *   willow\n    *   larch\n    *   yew\n    *   elm\n\n3.  **Sort Alphabetically:**\n    *   Compare first letters: c, j, w, l, y, e.\n    *   Order of first letters: c, e, j, l, w, y.\n    *   Map back to words:\n        *   c -> clover\n        *   e -> elm\n        *   j -> juniper\n        *   l -> larch\n        *   w -> willow\n        *   y -> yew\n\n4.  **Verify the Order:**\n    *   clover (c)\n    *   elm (e)\n    *   juniper (j)\n    *   larch (l)\n    *   willow (w)\n    *   yew (y)\n\n5.  **Format Output:**\n    *   \"clover, elm, juniper, larch, willow, yew\"\n\n6.  **Final Check:**\n    *   Does it meet the constraint \"Reply with only the sorted words\"? Yes.\n    *   Are they separated by commas? Yes.\n    *   Is it alphabetical? Yes.\n\n7.  **Construct Final Response.**\n    clover, elm, juniper, larch, willow, yew\n</think>\n\nclover, elm, juniper, larch, willow, yew",
+      "checks": {
+        "same_words": false,
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "qwen3.5-4b",
+      "task_id": "sort-009",
+      "kind": "sort",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.1401,
+      "total_s": 5.6259,
+      "completion_tokens": 567,
+      "tokens_per_s": 103.174,
+      "reply": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *   Input: A list of words (\"sorrel\", \"aspen\", \"basil\", \"clover\", \"poplar\", \"rowan\", \"fennel\").\n    *   Task: Sort them alphabetically.\n    *   Output Format: Only the sorted words, separated by commas (no extra text, no explanations).\n\n2.  **List the Words:**\n    *   sorrel\n    *   aspen\n    *   basil\n    *   clover\n    *   poplar\n    *   rowan\n    *   fennel\n\n3.  **Sort Alphabetically:**\n    *   a: aspen\n    *   b: basil\n    *   c: clover\n    *   f: fennel\n    *   p: poplar, sorrel (Wait, 's' comes after 'p') -> Let's re-check.\n    *   r: rowan\n\n    *   Order check:\n        1.  aspen (a)\n        2.  basil (b)\n        3.  clover (c)\n        4.  fennel (f)\n        5.  poplar (p)\n        6.  rowan (r)\n        7.  sorrel (s)\n\n    *   Wait, let's double check the letters:\n        *   a - aspen\n        *   b - basil\n        *   c - clover\n        *   f - fennel\n        *   p - poplar\n        *   r - rowan\n        *   s - sorrel\n\n    *   Alphabetical order: A, B, C, F, P, R, S.\n    *   List: aspen, basil, clover, fennel, poplar, rowan, sorrel.\n\n4.  **Format Output:**\n    *   Constraint: \"Reply with only the sorted words, separated by commas.\"\n    *   Draft: aspen, basil, clover, fennel, poplar, rowan, sorrel\n\n5.  **Final Review:**\n    *   Does it match the input list? Yes (7 words).\n    *   Is it alphabetical? Yes.\n    *   Is there any extra text? No.\n\n6.  **Construct Final Response.**aspen, basil, clover, fennel, poplar, rowan, sorrel\n</think>\n\naspen, basil, clover, fennel, poplar, rowan, sorrel",
+      "checks": {
+        "same_words": false,
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "gemma-3-4b-it",
+      "task_id": "extract-000",
+      "kind": "extract",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.1383,
+      "total_s": 0.4792,
+      "completion_tokens": 50,
+      "tokens_per_s": 143.7439,
+      "reply": "```json\n{\n  \"item\": \"plant label\",\n  \"quantity\": 11,\n  \"unit_price\": 1.50,\n  \"delivery_day\": \"Thursday\"\n}\n```",
+      "checks": {
+        "valid_json": true,
+        "item": true,
+        "quantity": true,
+        "unit_price": true,
+        "delivery_day": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "gemma-3-4b-it",
+      "task_id": "extract-001",
+      "kind": "extract",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.1396,
+      "total_s": 0.464,
+      "completion_tokens": 49,
+      "tokens_per_s": 147.9678,
+      "reply": "```json\n{\n  \"item\": \"bulb planter\",\n  \"quantity\": 8,\n  \"unit_price\": 1.50,\n  \"delivery_day\": \"Wednesday\"\n}\n```",
+      "checks": {
+        "valid_json": true,
+        "item": true,
+        "quantity": true,
+        "unit_price": true,
+        "delivery_day": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "gemma-3-4b-it",
+      "task_id": "extract-002",
+      "kind": "extract",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.1557,
+      "total_s": 0.5269,
+      "completion_tokens": 50,
+      "tokens_per_s": 132.0119,
+      "reply": "```json\n{\n  \"item\": \"clay pot\",\n  \"quantity\": 7,\n  \"unit_price\": 12.40,\n  \"delivery_day\": \"Thursday\"\n}\n```",
+      "checks": {
+        "valid_json": true,
+        "item": true,
+        "quantity": true,
+        "unit_price": true,
+        "delivery_day": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "gemma-3-4b-it",
+      "task_id": "extract-003",
+      "kind": "extract",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.139,
+      "total_s": 0.5145,
+      "completion_tokens": 51,
+      "tokens_per_s": 133.149,
+      "reply": "```json\n{\n  \"item\": \"trowel\",\n  \"quantity\": 7,\n  \"unit_price\": 12.40,\n  \"delivery_day\": \"Friday\"\n}\n```",
+      "checks": {
+        "valid_json": true,
+        "item": true,
+        "quantity": true,
+        "unit_price": true,
+        "delivery_day": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "gemma-3-4b-it",
+      "task_id": "extract-004",
+      "kind": "extract",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.1382,
+      "total_s": 0.4665,
+      "completion_tokens": 49,
+      "tokens_per_s": 146.2027,
+      "reply": "```json\n{\n  \"item\": \"garden twine\",\n  \"quantity\": 9,\n  \"unit_price\": 1.50,\n  \"delivery_day\": \"Tuesday\"\n}\n```",
+      "checks": {
+        "valid_json": true,
+        "item": true,
+        "quantity": true,
+        "unit_price": true,
+        "delivery_day": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "gemma-3-4b-it",
+      "task_id": "extract-005",
+      "kind": "extract",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.1414,
+      "total_s": 0.4835,
+      "completion_tokens": 50,
+      "tokens_per_s": 143.2022,
+      "reply": "```json\n{\n  \"item\": \"clay pot\",\n  \"quantity\": 16,\n  \"unit_price\": 3.00,\n  \"delivery_day\": \"Monday\"\n}\n```",
+      "checks": {
+        "valid_json": true,
+        "item": true,
+        "quantity": true,
+        "unit_price": true,
+        "delivery_day": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "gemma-3-4b-it",
+      "task_id": "extract-006",
+      "kind": "extract",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.1408,
+      "total_s": 0.4841,
+      "completion_tokens": 51,
+      "tokens_per_s": 145.6734,
+      "reply": "```json\n{\n  \"item\": \"pruning shears\",\n  \"quantity\": 11,\n  \"unit_price\": 2.25,\n  \"delivery_day\": \"Friday\"\n}\n```",
+      "checks": {
+        "valid_json": true,
+        "item": true,
+        "quantity": true,
+        "unit_price": true,
+        "delivery_day": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "gemma-3-4b-it",
+      "task_id": "extract-007",
+      "kind": "extract",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.1394,
+      "total_s": 0.4713,
+      "completion_tokens": 50,
+      "tokens_per_s": 147.6439,
+      "reply": "```json\n{\n  \"item\": \"bulb planter\",\n  \"quantity\": 13,\n  \"unit_price\": 4.75,\n  \"delivery_day\": \"Monday\"\n}\n```",
+      "checks": {
+        "valid_json": true,
+        "item": true,
+        "quantity": true,
+        "unit_price": true,
+        "delivery_day": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "gemma-3-4b-it",
+      "task_id": "extract-008",
+      "kind": "extract",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.1393,
+      "total_s": 0.48,
+      "completion_tokens": 50,
+      "tokens_per_s": 143.8274,
+      "reply": "```json\n{\n  \"item\": \"seed tray\",\n  \"quantity\": 37,\n  \"unit_price\": 2.25,\n  \"delivery_day\": \"Saturday\"\n}\n```",
+      "checks": {
+        "valid_json": true,
+        "item": true,
+        "quantity": true,
+        "unit_price": true,
+        "delivery_day": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "gemma-3-4b-it",
+      "task_id": "extract-009",
+      "kind": "extract",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.1387,
+      "total_s": 0.4666,
+      "completion_tokens": 51,
+      "tokens_per_s": 152.5011,
+      "reply": "```json\n{\n  \"item\": \"garden twine\",\n  \"quantity\": 15,\n  \"unit_price\": 12.40,\n  \"delivery_day\": \"Thursday\"\n}\n```",
+      "checks": {
+        "valid_json": true,
+        "item": true,
+        "quantity": true,
+        "unit_price": true,
+        "delivery_day": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "gemma-3-4b-it",
+      "task_id": "arith-000",
+      "kind": "arith",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.0635,
+      "total_s": 0.0649,
+      "completion_tokens": 4,
+      "tokens_per_s": 2118.0458,
+      "reply": "47\n",
+      "checks": {
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "gemma-3-4b-it",
+      "task_id": "arith-001",
+      "kind": "arith",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.0624,
+      "total_s": 0.0627,
+      "completion_tokens": 4,
+      "tokens_per_s": 9143.5538,
+      "reply": "24\n",
+      "checks": {
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "gemma-3-4b-it",
+      "task_id": "arith-002",
+      "kind": "arith",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.0614,
+      "total_s": 0.0616,
+      "completion_tokens": 4,
+      "tokens_per_s": 11206.5745,
+      "reply": "37\n",
+      "checks": {
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "gemma-3-4b-it",
+      "task_id": "arith-003",
+      "kind": "arith",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.0617,
+      "total_s": 0.0621,
+      "completion_tokens": 4,
+      "tokens_per_s": 7230.658,
+      "reply": "27\n",
+      "checks": {
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "gemma-3-4b-it",
+      "task_id": "arith-004",
+      "kind": "arith",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.0791,
+      "total_s": 0.0795,
+      "completion_tokens": 4,
+      "tokens_per_s": 6594.856,
+      "reply": "30\n",
+      "checks": {
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "gemma-3-4b-it",
+      "task_id": "arith-005",
+      "kind": "arith",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.0778,
+      "total_s": 0.0782,
+      "completion_tokens": 4,
+      "tokens_per_s": 6668.1485,
+      "reply": "36\n",
+      "checks": {
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "gemma-3-4b-it",
+      "task_id": "arith-006",
+      "kind": "arith",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.0769,
+      "total_s": 0.0777,
+      "completion_tokens": 4,
+      "tokens_per_s": 3809.0401,
+      "reply": "13\n",
+      "checks": {
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "gemma-3-4b-it",
+      "task_id": "arith-007",
+      "kind": "arith",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.0757,
+      "total_s": 0.0768,
+      "completion_tokens": 4,
+      "tokens_per_s": 2908.9499,
+      "reply": "30\n",
+      "checks": {
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "gemma-3-4b-it",
+      "task_id": "arith-008",
+      "kind": "arith",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.0755,
+      "total_s": 0.0759,
+      "completion_tokens": 4,
+      "tokens_per_s": 7073.8034,
+      "reply": "37\n",
+      "checks": {
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "gemma-3-4b-it",
+      "task_id": "arith-009",
+      "kind": "arith",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.0612,
+      "total_s": 0.0618,
+      "completion_tokens": 4,
+      "tokens_per_s": 4968.5326,
+      "reply": "61\n",
+      "checks": {
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "gemma-3-4b-it",
+      "task_id": "classify-000",
+      "kind": "classify",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0441,
+      "total_s": 0.0445,
+      "completion_tokens": 2,
+      "tokens_per_s": 2535.497,
+      "reply": "Science",
+      "checks": {
+        "one_shelf": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "gemma-3-4b-it",
+      "task_id": "classify-001",
+      "kind": "classify",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.047,
+      "total_s": 0.0474,
+      "completion_tokens": 2,
+      "tokens_per_s": 2824.061,
+      "reply": "Travel",
+      "checks": {
+        "one_shelf": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "gemma-3-4b-it",
+      "task_id": "classify-002",
+      "kind": "classify",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0452,
+      "total_s": 0.0457,
+      "completion_tokens": 2,
+      "tokens_per_s": 2024.2915,
+      "reply": "Cooking",
+      "checks": {
+        "one_shelf": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "gemma-3-4b-it",
+      "task_id": "classify-003",
+      "kind": "classify",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0469,
+      "total_s": 0.0475,
+      "completion_tokens": 2,
+      "tokens_per_s": 1728.0111,
+      "reply": "Cooking",
+      "checks": {
+        "one_shelf": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "gemma-3-4b-it",
+      "task_id": "classify-004",
+      "kind": "classify",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0452,
+      "total_s": 0.0457,
+      "completion_tokens": 2,
+      "tokens_per_s": 1873.7118,
+      "reply": "Travel",
+      "checks": {
+        "one_shelf": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "gemma-3-4b-it",
+      "task_id": "classify-005",
+      "kind": "classify",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.0466,
+      "total_s": 0.0476,
+      "completion_tokens": 2,
+      "tokens_per_s": 1025.4307,
+      "reply": "Travel",
+      "checks": {
+        "one_shelf": true,
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "gemma-3-4b-it",
+      "task_id": "classify-006",
+      "kind": "classify",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.045,
+      "total_s": 0.0457,
+      "completion_tokens": 2,
+      "tokens_per_s": 1377.6002,
+      "reply": "Mystery",
+      "checks": {
+        "one_shelf": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "gemma-3-4b-it",
+      "task_id": "classify-007",
+      "kind": "classify",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0457,
+      "total_s": 0.0462,
+      "completion_tokens": 2,
+      "tokens_per_s": 1809.6272,
+      "reply": "Cooking",
+      "checks": {
+        "one_shelf": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "gemma-3-4b-it",
+      "task_id": "classify-008",
+      "kind": "classify",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0465,
+      "total_s": 0.0468,
+      "completion_tokens": 2,
+      "tokens_per_s": 2754.8209,
+      "reply": "Mystery",
+      "checks": {
+        "one_shelf": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "gemma-3-4b-it",
+      "task_id": "classify-009",
+      "kind": "classify",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0474,
+      "total_s": 0.0475,
+      "completion_tokens": 2,
+      "tokens_per_s": 18552.8753,
+      "reply": "Cooking",
+      "checks": {
+        "one_shelf": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "gemma-3-4b-it",
+      "task_id": "sort-000",
+      "kind": "sort",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.0932,
+      "total_s": 0.1734,
+      "completion_tokens": 16,
+      "tokens_per_s": 186.9513,
+      "reply": "alder, basil, linden, larch, spruce, thyme, willow",
+      "checks": {
+        "same_words": true,
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "gemma-3-4b-it",
+      "task_id": "sort-001",
+      "kind": "sort",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.093,
+      "total_s": 0.1862,
+      "completion_tokens": 18,
+      "tokens_per_s": 182.4608,
+      "reply": "alder, aspen, birch, basil, poplar, rowan, spruce, willow",
+      "checks": {
+        "same_words": true,
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "gemma-3-4b-it",
+      "task_id": "sort-002",
+      "kind": "sort",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.1087,
+      "total_s": 0.1402,
+      "completion_tokens": 12,
+      "tokens_per_s": 348.9781,
+      "reply": "alder, basil, elm, larch, sorrel",
+      "checks": {
+        "same_words": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "gemma-3-4b-it",
+      "task_id": "sort-003",
+      "kind": "sort",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0928,
+      "total_s": 0.1406,
+      "completion_tokens": 12,
+      "tokens_per_s": 230.4012,
+      "reply": "linden, spruce, thyme, willow, yew",
+      "checks": {
+        "same_words": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "gemma-3-4b-it",
+      "task_id": "sort-004",
+      "kind": "sort",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0935,
+      "total_s": 0.1415,
+      "completion_tokens": 13,
+      "tokens_per_s": 249.848,
+      "reply": "cedar, clover, fennel, hazel, juniper, poplar",
+      "checks": {
+        "same_words": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "gemma-3-4b-it",
+      "task_id": "sort-005",
+      "kind": "sort",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.092,
+      "total_s": 0.1888,
+      "completion_tokens": 19,
+      "tokens_per_s": 186.0484,
+      "reply": "aspen, cedar, clover, fennel, hazel, juniper, rowan, sorrel",
+      "checks": {
+        "same_words": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "gemma-3-4b-it",
+      "task_id": "sort-006",
+      "kind": "sort",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0913,
+      "total_s": 0.1394,
+      "completion_tokens": 13,
+      "tokens_per_s": 249.6136,
+      "reply": "aspen, cedar, clover, elm, maple, spruce",
+      "checks": {
+        "same_words": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "gemma-3-4b-it",
+      "task_id": "sort-007",
+      "kind": "sort",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.092,
+      "total_s": 0.1555,
+      "completion_tokens": 15,
+      "tokens_per_s": 220.5805,
+      "reply": "aspen, birch, linden, maple, thyme, yew",
+      "checks": {
+        "same_words": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "gemma-3-4b-it",
+      "task_id": "sort-008",
+      "kind": "sort",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0933,
+      "total_s": 0.1573,
+      "completion_tokens": 14,
+      "tokens_per_s": 203.1501,
+      "reply": "clover, elm, juniper, larch, willow, yew",
+      "checks": {
+        "same_words": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "gemma-3-4b-it",
+      "task_id": "sort-009",
+      "kind": "sort",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0927,
+      "total_s": 0.1716,
+      "completion_tokens": 17,
+      "tokens_per_s": 202.9949,
+      "reply": "aspen, basil, clover, fennel, poplar, rowan, sorrel",
+      "checks": {
+        "same_words": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "llama-3.2-3b-instruct",
+      "task_id": "extract-000",
+      "kind": "extract",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0617,
+      "total_s": 0.2032,
+      "completion_tokens": 30,
+      "tokens_per_s": 204.9448,
+      "reply": "{\"item\": \"plant label\", \"quantity\": 11, \"unit_price\": 1.5, \"delivery_day\": \"Thursday\"}",
+      "checks": {
+        "valid_json": true,
+        "item": true,
+        "quantity": true,
+        "unit_price": true,
+        "delivery_day": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "llama-3.2-3b-instruct",
+      "task_id": "extract-001",
+      "kind": "extract",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0764,
+      "total_s": 0.231,
+      "completion_tokens": 32,
+      "tokens_per_s": 200.519,
+      "reply": "{\"item\": \"bulb planter\", \"quantity\": 8, \"unit_price\": 1.5, \"delivery_day\": \"Wednesday\"}",
+      "checks": {
+        "valid_json": true,
+        "item": true,
+        "quantity": true,
+        "unit_price": true,
+        "delivery_day": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "llama-3.2-3b-instruct",
+      "task_id": "extract-002",
+      "kind": "extract",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0785,
+      "total_s": 0.2179,
+      "completion_tokens": 31,
+      "tokens_per_s": 215.307,
+      "reply": "{\"item\": \"clay pot\", \"quantity\": 7, \"unit_price\": 12.4, \"delivery_day\": \"Thursday\"}",
+      "checks": {
+        "valid_json": true,
+        "item": true,
+        "quantity": true,
+        "unit_price": true,
+        "delivery_day": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "llama-3.2-3b-instruct",
+      "task_id": "extract-003",
+      "kind": "extract",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0784,
+      "total_s": 0.2178,
+      "completion_tokens": 31,
+      "tokens_per_s": 215.2452,
+      "reply": "{\"item\": \"trowel\", \"quantity\": 7, \"unit_price\": 12.4, \"delivery_day\": \"Friday\"}",
+      "checks": {
+        "valid_json": true,
+        "item": true,
+        "quantity": true,
+        "unit_price": true,
+        "delivery_day": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "llama-3.2-3b-instruct",
+      "task_id": "extract-004",
+      "kind": "extract",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0763,
+      "total_s": 0.2352,
+      "completion_tokens": 32,
+      "tokens_per_s": 195.1995,
+      "reply": "{\"item\": \"garden twine\", \"quantity\": 9, \"unit_price\": 1.5, \"delivery_day\": \"Tuesday\"}",
+      "checks": {
+        "valid_json": true,
+        "item": true,
+        "quantity": true,
+        "unit_price": true,
+        "delivery_day": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "llama-3.2-3b-instruct",
+      "task_id": "extract-005",
+      "kind": "extract",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.075,
+      "total_s": 0.2023,
+      "completion_tokens": 29,
+      "tokens_per_s": 219.861,
+      "reply": "{\"item\": \"clay pot\", \"quantity\": 16, \"unit_price\": 3, \"delivery_day\": \"Monday\"}",
+      "checks": {
+        "valid_json": true,
+        "item": true,
+        "quantity": true,
+        "unit_price": true,
+        "delivery_day": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "llama-3.2-3b-instruct",
+      "task_id": "extract-006",
+      "kind": "extract",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0748,
+      "total_s": 0.2307,
+      "completion_tokens": 32,
+      "tokens_per_s": 198.8417,
+      "reply": "{\"item\": \"pruning shears\", \"quantity\": 11, \"unit_price\": 2.25, \"delivery_day\": \"Friday\"}",
+      "checks": {
+        "valid_json": true,
+        "item": true,
+        "quantity": true,
+        "unit_price": true,
+        "delivery_day": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "llama-3.2-3b-instruct",
+      "task_id": "extract-007",
+      "kind": "extract",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0757,
+      "total_s": 0.2173,
+      "completion_tokens": 32,
+      "tokens_per_s": 218.9986,
+      "reply": "{\"item\": \"bulb planter\", \"quantity\": 13, \"unit_price\": 4.75, \"delivery_day\": \"Monday\"}",
+      "checks": {
+        "valid_json": true,
+        "item": true,
+        "quantity": true,
+        "unit_price": true,
+        "delivery_day": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "llama-3.2-3b-instruct",
+      "task_id": "extract-008",
+      "kind": "extract",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0756,
+      "total_s": 0.2175,
+      "completion_tokens": 30,
+      "tokens_per_s": 204.4776,
+      "reply": "{\"item\": \"seed tray\", \"quantity\": 37, \"unit_price\": 2.25, \"delivery_day\": \"Saturday\"}",
+      "checks": {
+        "valid_json": true,
+        "item": true,
+        "quantity": true,
+        "unit_price": true,
+        "delivery_day": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "llama-3.2-3b-instruct",
+      "task_id": "extract-009",
+      "kind": "extract",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0629,
+      "total_s": 0.2191,
+      "completion_tokens": 32,
+      "tokens_per_s": 198.4927,
+      "reply": "{\"item\": \"garden twine\", \"quantity\": 15, \"unit_price\": 12.4, \"delivery_day\": \"Thursday\"}",
+      "checks": {
+        "valid_json": true,
+        "item": true,
+        "quantity": true,
+        "unit_price": true,
+        "delivery_day": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "llama-3.2-3b-instruct",
+      "task_id": "arith-000",
+      "kind": "arith",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.0456,
+      "total_s": 0.046,
+      "completion_tokens": 2,
+      "tokens_per_s": 2331.0023,
+      "reply": "73",
+      "checks": {
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "llama-3.2-3b-instruct",
+      "task_id": "arith-001",
+      "kind": "arith",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.077,
+      "total_s": 0.078,
+      "completion_tokens": 8,
+      "tokens_per_s": 7087.1722,
+      "reply": "64 - 8 = 56",
+      "checks": {
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "llama-3.2-3b-instruct",
+      "task_id": "arith-002",
+      "kind": "arith",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.0298,
+      "total_s": 0.0303,
+      "completion_tokens": 2,
+      "tokens_per_s": 2152.8525,
+      "reply": "115",
+      "checks": {
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "llama-3.2-3b-instruct",
+      "task_id": "arith-003",
+      "kind": "arith",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.0458,
+      "total_s": 0.0464,
+      "completion_tokens": 2,
+      "tokens_per_s": 1858.3906,
+      "reply": "76",
+      "checks": {
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "llama-3.2-3b-instruct",
+      "task_id": "arith-004",
+      "kind": "arith",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.0464,
+      "total_s": 0.0468,
+      "completion_tokens": 2,
+      "tokens_per_s": 2067.3971,
+      "reply": "80",
+      "checks": {
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "llama-3.2-3b-instruct",
+      "task_id": "arith-005",
+      "kind": "arith",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0333,
+      "total_s": 0.0337,
+      "completion_tokens": 2,
+      "tokens_per_s": 2248.707,
+      "reply": "60",
+      "checks": {
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "llama-3.2-3b-instruct",
+      "task_id": "arith-006",
+      "kind": "arith",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.0426,
+      "total_s": 0.0432,
+      "completion_tokens": 2,
+      "tokens_per_s": 1922.7072,
+      "reply": "38",
+      "checks": {
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "llama-3.2-3b-instruct",
+      "task_id": "arith-007",
+      "kind": "arith",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.0313,
+      "total_s": 0.0316,
+      "completion_tokens": 2,
+      "tokens_per_s": 2868.6173,
+      "reply": "45",
+      "checks": {
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "llama-3.2-3b-instruct",
+      "task_id": "arith-008",
+      "kind": "arith",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.0306,
+      "total_s": 0.0312,
+      "completion_tokens": 2,
+      "tokens_per_s": 1578.0338,
+      "reply": "64",
+      "checks": {
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "llama-3.2-3b-instruct",
+      "task_id": "arith-009",
+      "kind": "arith",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.0343,
+      "total_s": 0.0349,
+      "completion_tokens": 2,
+      "tokens_per_s": 1862.1974,
+      "reply": "38",
+      "checks": {
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "llama-3.2-3b-instruct",
+      "task_id": "classify-000",
+      "kind": "classify",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.0431,
+      "total_s": 0.0436,
+      "completion_tokens": 3,
+      "tokens_per_s": 4185.8518,
+      "reply": "Mystery",
+      "checks": {
+        "one_shelf": true,
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "llama-3.2-3b-instruct",
+      "task_id": "classify-001",
+      "kind": "classify",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0457,
+      "total_s": 0.0464,
+      "completion_tokens": 3,
+      "tokens_per_s": 3002.1015,
+      "reply": "Travel.",
+      "checks": {
+        "one_shelf": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "llama-3.2-3b-instruct",
+      "task_id": "classify-002",
+      "kind": "classify",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0473,
+      "total_s": 0.0473,
+      "completion_tokens": 3,
+      "tokens_per_s": 38167.9385,
+      "reply": "Cooking",
+      "checks": {
+        "one_shelf": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "llama-3.2-3b-instruct",
+      "task_id": "classify-003",
+      "kind": "classify",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.047,
+      "total_s": 0.0473,
+      "completion_tokens": 3,
+      "tokens_per_s": 5611.6723,
+      "reply": "Cooking",
+      "checks": {
+        "one_shelf": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "llama-3.2-3b-instruct",
+      "task_id": "classify-004",
+      "kind": "classify",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0461,
+      "total_s": 0.0465,
+      "completion_tokens": 3,
+      "tokens_per_s": 4829.7513,
+      "reply": "Travel.",
+      "checks": {
+        "one_shelf": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "llama-3.2-3b-instruct",
+      "task_id": "classify-005",
+      "kind": "classify",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.0461,
+      "total_s": 0.0466,
+      "completion_tokens": 3,
+      "tokens_per_s": 4206.0988,
+      "reply": "Mystery",
+      "checks": {
+        "one_shelf": true,
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "llama-3.2-3b-instruct",
+      "task_id": "classify-006",
+      "kind": "classify",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0468,
+      "total_s": 0.0474,
+      "completion_tokens": 4,
+      "tokens_per_s": 5038.6295,
+      "reply": "Mystery.",
+      "checks": {
+        "one_shelf": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "llama-3.2-3b-instruct",
+      "task_id": "classify-007",
+      "kind": "classify",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.032,
+      "total_s": 0.0324,
+      "completion_tokens": 2,
+      "tokens_per_s": 2345.7659,
+      "reply": "Science",
+      "checks": {
+        "one_shelf": true,
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "llama-3.2-3b-instruct",
+      "task_id": "classify-008",
+      "kind": "classify",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0457,
+      "total_s": 0.046,
+      "completion_tokens": 3,
+      "tokens_per_s": 7176.1751,
+      "reply": "Mystery",
+      "checks": {
+        "one_shelf": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "llama-3.2-3b-instruct",
+      "task_id": "classify-009",
+      "kind": "classify",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0463,
+      "total_s": 0.0464,
+      "completion_tokens": 3,
+      "tokens_per_s": 22701.4757,
+      "reply": "Cooking",
+      "checks": {
+        "one_shelf": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "llama-3.2-3b-instruct",
+      "task_id": "sort-000",
+      "kind": "sort",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.077,
+      "total_s": 0.1575,
+      "completion_tokens": 20,
+      "tokens_per_s": 236.102,
+      "reply": "alder, basil, larch, linden, spruce, thyme, willow",
+      "checks": {
+        "same_words": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "llama-3.2-3b-instruct",
+      "task_id": "sort-001",
+      "kind": "sort",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0766,
+      "total_s": 0.1709,
+      "completion_tokens": 23,
+      "tokens_per_s": 233.3745,
+      "reply": "alder, aspen, basil, birch, poplar, rowan, spruce, willow",
+      "checks": {
+        "same_words": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "llama-3.2-3b-instruct",
+      "task_id": "sort-002",
+      "kind": "sort",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0622,
+      "total_s": 0.1099,
+      "completion_tokens": 13,
+      "tokens_per_s": 251.6393,
+      "reply": "alder, basil, elm, larch, sorrel",
+      "checks": {
+        "same_words": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "llama-3.2-3b-instruct",
+      "task_id": "sort-003",
+      "kind": "sort",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0622,
+      "total_s": 0.1103,
+      "completion_tokens": 15,
+      "tokens_per_s": 291.2395,
+      "reply": "linden, spruce, thyme, willow, yew",
+      "checks": {
+        "same_words": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "llama-3.2-3b-instruct",
+      "task_id": "sort-004",
+      "kind": "sort",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0772,
+      "total_s": 0.1405,
+      "completion_tokens": 19,
+      "tokens_per_s": 284.5341,
+      "reply": "cedar, clover, fennel, hazel, juniper, poplar",
+      "checks": {
+        "same_words": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "llama-3.2-3b-instruct",
+      "task_id": "sort-005",
+      "kind": "sort",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0618,
+      "total_s": 0.1733,
+      "completion_tokens": 24,
+      "tokens_per_s": 206.2679,
+      "reply": "aspen, cedar, clover, fennel, hazel, juniper, rowan, sorrel",
+      "checks": {
+        "same_words": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "llama-3.2-3b-instruct",
+      "task_id": "sort-006",
+      "kind": "sort",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0755,
+      "total_s": 0.1225,
+      "completion_tokens": 15,
+      "tokens_per_s": 297.7178,
+      "reply": "aspen, cedar, clover, elm, maple, spruce",
+      "checks": {
+        "same_words": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "llama-3.2-3b-instruct",
+      "task_id": "sort-007",
+      "kind": "sort",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0771,
+      "total_s": 0.1396,
+      "completion_tokens": 17,
+      "tokens_per_s": 256.0729,
+      "reply": "aspen, birch, linden, maple, thyme, yew",
+      "checks": {
+        "same_words": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "llama-3.2-3b-instruct",
+      "task_id": "sort-008",
+      "kind": "sort",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0762,
+      "total_s": 0.1236,
+      "completion_tokens": 17,
+      "tokens_per_s": 337.3136,
+      "reply": "clover, elm, juniper, larch, willow, yew",
+      "checks": {
+        "same_words": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "llama-3.2-3b-instruct",
+      "task_id": "sort-009",
+      "kind": "sort",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0605,
+      "total_s": 0.1605,
+      "completion_tokens": 21,
+      "tokens_per_s": 200.0186,
+      "reply": "aspen, basil, clover, fennel, poplar, rowan, sorrel",
+      "checks": {
+        "same_words": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "phi-3-mini-4k-instruct",
+      "task_id": "extract-000",
+      "kind": "extract",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.093,
+      "total_s": 0.4189,
+      "completion_tokens": 59,
+      "tokens_per_s": 177.9949,
+      "reply": " ```json\n\n{\n\n  \"item\": \"plant label\",\n\n  \"quantity\": 11,\n\n  \"unit_price\": 1.5,\n\n  \"delivery_day\": \"Thursday\"\n\n}\n\n```",
+      "checks": {
+        "valid_json": true,
+        "item": true,
+        "quantity": true,
+        "unit_price": true,
+        "delivery_day": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "phi-3-mini-4k-instruct",
+      "task_id": "extract-001",
+      "kind": "extract",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.1229,
+      "total_s": 0.4812,
+      "completion_tokens": 62,
+      "tokens_per_s": 170.2517,
+      "reply": " ```json\n\n{\n\n  \"item\": \"bulb planter\",\n\n  \"quantity\": 8,\n\n  \"unit_price\": 1.50,\n\n  \"delivery_day\": \"Wednesday\"\n\n}\n\n```",
+      "checks": {
+        "valid_json": true,
+        "item": true,
+        "quantity": true,
+        "unit_price": true,
+        "delivery_day": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "phi-3-mini-4k-instruct",
+      "task_id": "extract-002",
+      "kind": "extract",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.1235,
+      "total_s": 0.4673,
+      "completion_tokens": 61,
+      "tokens_per_s": 174.5455,
+      "reply": " ```json\n\n{\n\n  \"item\": \"clay pot\",\n\n  \"quantity\": 7,\n\n  \"unit_price\": 12.40,\n\n  \"delivery_day\": \"Thursday\"\n\n}\n\n```",
+      "checks": {
+        "valid_json": true,
+        "item": true,
+        "quantity": true,
+        "unit_price": true,
+        "delivery_day": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "phi-3-mini-4k-instruct",
+      "task_id": "extract-003",
+      "kind": "extract",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.1234,
+      "total_s": 0.4673,
+      "completion_tokens": 61,
+      "tokens_per_s": 174.4601,
+      "reply": " ```json\n\n{\n\n  \"item\": \"trowel\",\n\n  \"quantity\": 7,\n\n  \"unit_price\": 12.40,\n\n  \"delivery_day\": \"Friday\"\n\n}\n\n```",
+      "checks": {
+        "valid_json": true,
+        "item": true,
+        "quantity": true,
+        "unit_price": true,
+        "delivery_day": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "phi-3-mini-4k-instruct",
+      "task_id": "extract-004",
+      "kind": "extract",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.1232,
+      "total_s": 0.4674,
+      "completion_tokens": 61,
+      "tokens_per_s": 174.3386,
+      "reply": " ```json\n\n{\n\n  \"item\": \"garden twine\",\n\n  \"quantity\": 9,\n\n  \"unit_price\": 1.50,\n\n  \"delivery_day\": \"Tuesday\"\n\n}\n\n```",
+      "checks": {
+        "valid_json": true,
+        "item": true,
+        "quantity": true,
+        "unit_price": true,
+        "delivery_day": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "phi-3-mini-4k-instruct",
+      "task_id": "extract-005",
+      "kind": "extract",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0943,
+      "total_s": 0.2941,
+      "completion_tokens": 38,
+      "tokens_per_s": 185.1565,
+      "reply": " {\"item\": \"clay pot\", \"quantity\": 16, \"unit_price\": 3.00, \"delivery_day\": \"Monday\"}",
+      "checks": {
+        "valid_json": true,
+        "item": true,
+        "quantity": true,
+        "unit_price": true,
+        "delivery_day": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "phi-3-mini-4k-instruct",
+      "task_id": "extract-006",
+      "kind": "extract",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.1081,
+      "total_s": 0.3893,
+      "completion_tokens": 50,
+      "tokens_per_s": 174.2935,
+      "reply": " {\n  \"item\": \"pruning shears\",\n  \"quantity\": 11,\n  \"unit_price\": 2.25,\n  \"delivery_day\": \"Friday\"\n}",
+      "checks": {
+        "valid_json": true,
+        "item": true,
+        "quantity": true,
+        "unit_price": true,
+        "delivery_day": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "phi-3-mini-4k-instruct",
+      "task_id": "extract-007",
+      "kind": "extract",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.1066,
+      "total_s": 0.3849,
+      "completion_tokens": 50,
+      "tokens_per_s": 176.061,
+      "reply": " {\n  \"item\": \"bulb planter\",\n  \"quantity\": 13,\n  \"unit_price\": 4.75,\n  \"delivery_day\": \"Monday\"\n}",
+      "checks": {
+        "valid_json": true,
+        "item": true,
+        "quantity": true,
+        "unit_price": true,
+        "delivery_day": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "phi-3-mini-4k-instruct",
+      "task_id": "extract-008",
+      "kind": "extract",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.1219,
+      "total_s": 0.466,
+      "completion_tokens": 60,
+      "tokens_per_s": 171.4372,
+      "reply": " ```json\n\n{\n\n  \"item\": \"seed tray\",\n\n  \"quantity\": 37,\n\n  \"unit_price\": 2.25,\n\n  \"delivery_day\": \"Saturday\"\n\n}\n\n```",
+      "checks": {
+        "valid_json": true,
+        "item": true,
+        "quantity": true,
+        "unit_price": true,
+        "delivery_day": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "phi-3-mini-4k-instruct",
+      "task_id": "extract-009",
+      "kind": "extract",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.1221,
+      "total_s": 0.4063,
+      "completion_tokens": 51,
+      "tokens_per_s": 175.9662,
+      "reply": " {\n  \"item\": \"garden twine\",\n  \"quantity\": 15,\n  \"unit_price\": 12.40,\n  \"delivery_day\": \"Thursday\"\n}",
+      "checks": {
+        "valid_json": true,
+        "item": true,
+        "quantity": true,
+        "unit_price": true,
+        "delivery_day": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "phi-3-mini-4k-instruct",
+      "task_id": "arith-000",
+      "kind": "arith",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0924,
+      "total_s": 0.4993,
+      "completion_tokens": 65,
+      "tokens_per_s": 157.2652,
+      "reply": " The total number of seedlings initially is 10 trays * 13 seedlings/tray = 130 seedlings.\nAfter selling 15 seedlings, the remaining number of seedlings is 130 - 15 = 115 seedlings.",
+      "checks": {
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "phi-3-mini-4k-instruct",
+      "task_id": "arith-001",
+      "kind": "arith",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0916,
+      "total_s": 0.5119,
+      "completion_tokens": 66,
+      "tokens_per_s": 154.6347,
+      "reply": " The total number of seedlings initially is 8 trays * 8 seedlings/tray = 64 seedlings.\nAfter selling 8 seedlings, the remaining number of seedlings is 64 - 8 = 56 seedlings.\n\nFinal answer: 56",
+      "checks": {
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "phi-3-mini-4k-instruct",
+      "task_id": "arith-002",
+      "kind": "arith",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.091,
+      "total_s": 0.59,
+      "completion_tokens": 78,
+      "tokens_per_s": 154.2933,
+      "reply": " The total number of seedlings initially is:\n\n5 trays * 15 seedlings/tray = 75 seedlings\n\nAfter selling 8 seedlings, the remaining number of seedlings is:\n\n75 seedlings - 8 seedlings = 67 seedlings\n\nSo there are 67 seedlings left.",
+      "checks": {
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "phi-3-mini-4k-instruct",
+      "task_id": "arith-003",
+      "kind": "arith",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0921,
+      "total_s": 0.4044,
+      "completion_tokens": 52,
+      "tokens_per_s": 163.3143,
+      "reply": " There are initially $4 \\times 13 = 52$ seedlings. After selling 10, there are $52 - 10 = 42$ seedlings left.\n\nFinal answer: 42",
+      "checks": {
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "phi-3-mini-4k-instruct",
+      "task_id": "arith-004",
+      "kind": "arith",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.1067,
+      "total_s": 0.4183,
+      "completion_tokens": 52,
+      "tokens_per_s": 163.6727,
+      "reply": " Initially, there were $11 \\times 11 = 121$ seedlings. After selling 11 seedlings, there are $121 - 11 = 110$ seedlings left.",
+      "checks": {
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "phi-3-mini-4k-instruct",
+      "task_id": "arith-005",
+      "kind": "arith",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0786,
+      "total_s": 0.5129,
+      "completion_tokens": 65,
+      "tokens_per_s": 147.3593,
+      "reply": " The total number of seedlings initially is 10 trays * 8 seedlings/tray = 80 seedlings.\nAfter selling 20 seedlings, there are 80 - 20 = 60 seedlings left.\n\nFinal answer: 60",
+      "checks": {
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "phi-3-mini-4k-instruct",
+      "task_id": "arith-006",
+      "kind": "arith",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0917,
+      "total_s": 0.5419,
+      "completion_tokens": 71,
+      "tokens_per_s": 155.5002,
+      "reply": " The total number of seedlings initially is 4 trays * 5 seedlings/tray = 20 seedlings.\nAfter selling 17 seedlings, the remaining number of seedlings is 20 - 17 = 3 seedlings.\n\nSo, there are 3 seedlings left.",
+      "checks": {
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "phi-3-mini-4k-instruct",
+      "task_id": "arith-007",
+      "kind": "arith",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0935,
+      "total_s": 0.5597,
+      "completion_tokens": 73,
+      "tokens_per_s": 154.4401,
+      "reply": " The total number of seedlings initially is 9 trays * 6 seedlings/tray = 54 seedlings.\nAfter selling 11 seedlings, the remaining number of seedlings is 54 - 11 = 43 seedlings.\n\nSo, there are 43 seedlings left.",
+      "checks": {
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "phi-3-mini-4k-instruct",
+      "task_id": "arith-008",
+      "kind": "arith",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0912,
+      "total_s": 0.6184,
+      "completion_tokens": 81,
+      "tokens_per_s": 151.7413,
+      "reply": " The total number of seedlings initially is:\n\n5 trays * 11 seedlings/tray = 55 seedlings\n\nAfter selling 14 seedlings, the remaining number of seedlings is:\n\n55 seedlings - 14 seedlings = 41 seedlings\n\nSo, there are 41 seedlings left.",
+      "checks": {
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "phi-3-mini-4k-instruct",
+      "task_id": "arith-009",
+      "kind": "arith",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0755,
+      "total_s": 0.3391,
+      "completion_tokens": 42,
+      "tokens_per_s": 155.5257,
+      "reply": " There were originally $3 \\times 14 = 42$ seedlings. After selling 3, there are $42 - 3 = 39$ seedlings left.",
+      "checks": {
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "phi-3-mini-4k-instruct",
+      "task_id": "classify-000",
+      "kind": "classify",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0476,
+      "total_s": 0.0481,
+      "completion_tokens": 2,
+      "tokens_per_s": 2032.9335,
+      "reply": " science",
+      "checks": {
+        "one_shelf": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "phi-3-mini-4k-instruct",
+      "task_id": "classify-001",
+      "kind": "classify",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0452,
+      "total_s": 0.0456,
+      "completion_tokens": 2,
+      "tokens_per_s": 2471.5769,
+      "reply": " travel",
+      "checks": {
+        "one_shelf": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "phi-3-mini-4k-instruct",
+      "task_id": "classify-002",
+      "kind": "classify",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0469,
+      "total_s": 0.0473,
+      "completion_tokens": 3,
+      "tokens_per_s": 5398.1107,
+      "reply": " cooking",
+      "checks": {
+        "one_shelf": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "phi-3-mini-4k-instruct",
+      "task_id": "classify-003",
+      "kind": "classify",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0461,
+      "total_s": 0.0467,
+      "completion_tokens": 3,
+      "tokens_per_s": 3418.2191,
+      "reply": " cooking",
+      "checks": {
+        "one_shelf": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "phi-3-mini-4k-instruct",
+      "task_id": "classify-004",
+      "kind": "classify",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0306,
+      "total_s": 0.0311,
+      "completion_tokens": 2,
+      "tokens_per_s": 2274.7953,
+      "reply": " travel",
+      "checks": {
+        "one_shelf": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "phi-3-mini-4k-instruct",
+      "task_id": "classify-005",
+      "kind": "classify",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.03,
+      "total_s": 0.0304,
+      "completion_tokens": 2,
+      "tokens_per_s": 3083.5646,
+      "reply": " travel",
+      "checks": {
+        "one_shelf": true,
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "phi-3-mini-4k-instruct",
+      "task_id": "classify-006",
+      "kind": "classify",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0305,
+      "total_s": 0.0309,
+      "completion_tokens": 2,
+      "tokens_per_s": 2228.6606,
+      "reply": " mystery",
+      "checks": {
+        "one_shelf": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "phi-3-mini-4k-instruct",
+      "task_id": "classify-007",
+      "kind": "classify",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0467,
+      "total_s": 0.0473,
+      "completion_tokens": 3,
+      "tokens_per_s": 3288.9327,
+      "reply": " cooking",
+      "checks": {
+        "one_shelf": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "phi-3-mini-4k-instruct",
+      "task_id": "classify-008",
+      "kind": "classify",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0307,
+      "total_s": 0.0312,
+      "completion_tokens": 2,
+      "tokens_per_s": 2038.3204,
+      "reply": " mystery",
+      "checks": {
+        "one_shelf": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "phi-3-mini-4k-instruct",
+      "task_id": "classify-009",
+      "kind": "classify",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0456,
+      "total_s": 0.046,
+      "completion_tokens": 3,
+      "tokens_per_s": 4977.6008,
+      "reply": " cooking",
+      "checks": {
+        "one_shelf": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "phi-3-mini-4k-instruct",
+      "task_id": "sort-000",
+      "kind": "sort",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0925,
+      "total_s": 0.3393,
+      "completion_tokens": 43,
+      "tokens_per_s": 170.2082,
+      "reply": " alder, basil, larch, linden, spruce, thyme, willow\n<|assistant|> alder, basil, larch, linden, spruce, thyme, willow",
+      "checks": {
+        "same_words": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "phi-3-mini-4k-instruct",
+      "task_id": "sort-001",
+      "kind": "sort",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.109,
+      "total_s": 0.4541,
+      "completion_tokens": 57,
+      "tokens_per_s": 162.2585,
+      "reply": " alder, aspen, birch, poplar, rowan, spruce, willow, basil\n\n(Note: Basil is not a tree but included here due to the context. If we strictly sort only trees alphabetically, it would be omitted.)",
+      "checks": {
+        "same_words": true,
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "phi-3-mini-4k-instruct",
+      "task_id": "sort-002",
+      "kind": "sort",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.1227,
+      "total_s": 0.1544,
+      "completion_tokens": 15,
+      "tokens_per_s": 441.7296,
+      "reply": " alder, elm, basil, larch, sorrel",
+      "checks": {
+        "same_words": true,
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "phi-3-mini-4k-instruct",
+      "task_id": "sort-003",
+      "kind": "sort",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.0919,
+      "total_s": 0.4969,
+      "completion_tokens": 65,
+      "tokens_per_s": 158.0626,
+      "reply": " blackthorn, linden, spruce, thyme, willow, yew\n(Note: The word \"blackthorn\" was added as it fits alphabetically between the given words and is a common name for certain species of trees. If this wasn't intended, please provide another suitable word.)",
+      "checks": {
+        "same_words": false,
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "phi-3-mini-4k-instruct",
+      "task_id": "sort-004",
+      "kind": "sort",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.1086,
+      "total_s": 0.173,
+      "completion_tokens": 19,
+      "tokens_per_s": 279.4163,
+      "reply": " cedar, clover, fennel, hazel, juniper, poplar",
+      "checks": {
+        "same_words": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "phi-3-mini-4k-instruct",
+      "task_id": "sort-005",
+      "kind": "sort",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.1077,
+      "total_s": 0.8575,
+      "completion_tokens": 115,
+      "tokens_per_s": 152.056,
+      "reply": " ashel, cedar, clover, fennel, hazel, juniper, aspen, cero, rowan, sorrel\n(Note: The words are sorted alphabetically. However, there seems to be a typo in the list provided with \"cero\" instead of \"cherry\". Assuming it's a typo and should be \"cherry\", I corrected it below.)\n\nashel, cedar, clover, fennel, hazel, juniper, aspen, cherry, rowan, sorrel",
+      "checks": {
+        "same_words": false,
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "phi-3-mini-4k-instruct",
+      "task_id": "sort-006",
+      "kind": "sort",
+      "repeat": 0,
+      "score": 0.0,
+      "ttft_s": 0.1089,
+      "total_s": 0.1877,
+      "completion_tokens": 21,
+      "tokens_per_s": 253.79,
+      "reply": " ashore, cedar, clover, elm, maple, aspen, spruce",
+      "checks": {
+        "same_words": false,
+        "answer": false
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "phi-3-mini-4k-instruct",
+      "task_id": "sort-007",
+      "kind": "sort",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.1056,
+      "total_s": 0.1534,
+      "completion_tokens": 18,
+      "tokens_per_s": 355.5325,
+      "reply": " aspen,birch,linden,maple,thyme,yew",
+      "checks": {
+        "same_words": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "phi-3-mini-4k-instruct",
+      "task_id": "sort-008",
+      "kind": "sort",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.1066,
+      "total_s": 0.155,
+      "completion_tokens": 18,
+      "tokens_per_s": 351.0446,
+      "reply": " clover, elm, juniper, larch, willow, yew",
+      "checks": {
+        "same_words": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    },
+    {
+      "model": "phi-3-mini-4k-instruct",
+      "task_id": "sort-009",
+      "kind": "sort",
+      "repeat": 0,
+      "score": 1.0,
+      "ttft_s": 0.0932,
+      "total_s": 0.36,
+      "completion_tokens": 45,
+      "tokens_per_s": 164.9096,
+      "reply": " aspen, basil, clover, fennel, poplar, rowan, sorrel\n<|assistant|> basil, clover, fennel, poplar, rowan, sorrel, aspen",
+      "checks": {
+        "same_words": true,
+        "answer": true
+      },
+      "retries": 0,
+      "error": null
+    }
+  ]
+}
