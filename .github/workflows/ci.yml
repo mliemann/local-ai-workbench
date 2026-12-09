@@ -4,25 +4,27 @@ on:
   push:
     branches: [main]
   pull_request:
+    branches: [main]
 
 permissions:
   contents: read
 
 jobs:
   test:
-    # Self-hosted runners never run code from a fork's pull request.
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    # Fork pull requests never reach the mini: what a branch carries runs with the runner's rights.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { os: linux, runs-on: ubuntu-latest, python: "3.10" }
-          - { os: linux, runs-on: ubuntu-latest, python: "3.12" }
-          - { os: windows, runs-on: windows-latest, python: "3.12" }
-          - { os: macos, runs-on: [self-hosted, macOS, ARM64, mini-macos], python: "3.12" }
+          - { os: linux, runs-on: ubuntu-latest, python: "3.10", minutes: 15 }
+          - { os: linux, runs-on: ubuntu-latest, python: "3.12", minutes: 15 }
+          - { os: windows, runs-on: windows-latest, python: "3.12", minutes: 15 }
+          # The mini waits for a free slot before starting (up to 45 minutes), so it gets the guide's 60.
+          - { os: macos, runs-on: [self-hosted, macOS, ARM64, mini-macos], python: "3.12", minutes: 60 }
     name: ${{ matrix.os }} / python ${{ matrix.python }}
     runs-on: ${{ matrix.runs-on }}
-    timeout-minutes: 15
+    timeout-minutes: ${{ matrix.minutes }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,27 +32,30 @@ jobs:
           # which the history privacy scan would rightly refuse.
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
-      - uses: actions/setup-python@v5
-        if: matrix.os != 'macos'
+      # GitHub's hosted runners: setup-python as usual.
+      - if: runner.environment == 'github-hosted'
+        uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
-      # The mini gets Python from uv (its setup guide, section 4), never from setup-python or the system.
-      - uses: astral-sh/setup-uv@v10.4.2
-        if: matrix.os == 'macos'
-      - name: Python from uv (macOS)
-        if: matrix.os == 'macos'
+      - name: Install (hosted)
+        if: runner.environment == 'github-hosted'
         shell: bash
         run: |
-          uv python install ${{ matrix.python }}
-          echo "PY=$(uv python find ${{ matrix.python }})" >> "$GITHUB_ENV"
-      - name: Install
-        shell: bash
-        run: |
-          PY=${PY:-$(command -v python3 || command -v python)}
+          PY=$(command -v python3 || command -v python)
           "$PY" -m venv .ci-venv
           if [ -x .ci-venv/bin/python ]; then V=.ci-venv/bin/python; else V=.ci-venv/Scripts/python.exe; fi
           echo "V=$V" >> "$GITHUB_ENV"
           "$V" -m pip install -q -e ".[dev]"
+      # mini-macos: uv's standalone Python in the runner's own home, no sudo (MINI-MACOS-SETUP.md, section 4).
+      - if: runner.environment == 'self-hosted'
+        uses: astral-sh/setup-uv@v10.4.2
+      - name: Install (mini-macos, uv)
+        if: runner.environment == 'self-hosted'
+        shell: bash
+        run: |
+          uv python install "${{ matrix.python }}" && uv venv --python "${{ matrix.python }}" .ci-venv
+          echo "V=.ci-venv/bin/python" >> "$GITHUB_ENV"
+          uv pip install --python .ci-venv/bin/python -q -e ".[dev]"
       - name: Lint
         shell: bash
         run: '"$V" -m ruff check .'
