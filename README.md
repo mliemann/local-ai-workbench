@@ -108,7 +108,7 @@ label, never a host name, user name or path.
 
 ```sh
 python -m pip install -e ".[dev]"
-python -m pytest            # 66 tests: generator, checks, streaming client against a fake server, runner, CLI,
+python -m pytest            # 68 tests: generator, checks, streaming client against a fake server, runner, CLI,
                             # report look, privacy scan
 python -m ruff check .
 python tools/privacy_scan.py

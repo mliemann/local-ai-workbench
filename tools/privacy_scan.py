@@ -82,6 +82,10 @@ GITHUB_IDENTITY = re.compile(r"([A-Za-z0-9-]+) <\d+\+([A-Za-z0-9-]+)@users\.nore
 CLAUDE_COMMITTER = "Claude <noreply@anthropic.com>"
 GITHUB_MERGE_COMMITTER = "GitHub <noreply@github.com>"  # privacy-scan: allow
 COMMITTER_ONLY = {CLAUDE_COMMITTER, GITHUB_MERGE_COMMITTER}
+# The owner's exact GitHub no-reply address is accepted under any name: merges and reverts made with GitHub's buttons
+# carry the account's display name with this address (the owner's decision, Dec 9 2026). Any other address still needs
+# the username as its name.
+OWNER_NOREPLY = "77688451+mliemann@users.noreply.github.com"  # privacy-scan: allow
 
 
 def luhn_ok(digits: str) -> bool:
@@ -232,6 +236,8 @@ def blobs(repo: Path, shas: list[str]):
 
 
 def identity_ok(who: str, committer: bool = False) -> bool:
+    if who.endswith(f" <{OWNER_NOREPLY}>") and "<" not in who[:-len(OWNER_NOREPLY) - 2]:
+        return True
     m = GITHUB_IDENTITY.fullmatch(who)
     return bool(m and m[1].lower() == m[2].lower()) or (committer and who in COMMITTER_ONLY)
 

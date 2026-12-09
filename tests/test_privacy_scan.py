@@ -67,3 +67,27 @@ def test_missing_terms_list_fails_when_required(tmp_path):
     p = subprocess.run([sys.executable, "-I", str(SCAN), str(repo), "--require-terms"], capture_output=True,
                        text=True, env=env)
     assert p.returncode == 1
+
+
+def _identity_ok():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("privacy_scan", SCAN)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.identity_ok, mod.OWNER_NOREPLY
+
+
+def test_owner_noreply_address_is_accepted_under_any_name():
+    ok, owner = _identity_ok()
+    assert ok(f"Display Name <{owner}>")                      # a merge or revert made with GitHub's buttons
+    assert ok(f"Display Name <{owner}>", committer=True)
+
+
+def test_other_identities_still_need_the_username():
+    ok, owner = _identity_ok()
+    user_id = owner.split("+")[0]
+    other = f"{int(user_id) + 1}+someone" + "@users.noreply.github.com"
+    assert ok(f"someone <{other}>")
+    assert not ok(f"Display Name <{other}>")                  # someone else's no-reply under a display name
+    assert not ok("Display Name <dn" + "@" + "mailbox.net>")  # a real address never passes
+    assert not ok(f"Display Name <x{owner}>")                 # not the exact address
