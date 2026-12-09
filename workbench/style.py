@@ -134,7 +134,7 @@ def page(title: str, body: str, home: str = "#") -> str:
 </button></header><div class="rule"></div>
 <main>{body}</main>
 <div class="rule"></div>
-<footer>Made with <a href="https://github.com/public-builds-lab/local-ai-workbench">local-ai-workbench</a>.
+<footer>Made with <a href="https://github.com/mliemann/local-ai-workbench">local-ai-workbench</a>.  <!-- privacy-scan: allow (public repo link) -->
 Synthetic tasks, scored by script. Part of the work at <a href="https://marlonliemann.com">marlonliemann.com</a>.</footer>
 {TOGGLE_JS}
 </body></html>
