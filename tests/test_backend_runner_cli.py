@@ -203,6 +203,18 @@ def test_reports_carry_the_site_look_and_work_offline(tmp_path):
     assert "<script src" not in page and "<link" not in page  # nothing fetched from anywhere
 
 
+def test_reports_explain_themselves_in_plain_language(tmp_path):
+    main(["run", "--mock", "--per-kind", "2", "--out", str(tmp_path / "r"), "--quiet", "--gate", "0.5"])
+    page = (tmp_path / "r" / "report.html").read_text(encoding="utf-8")
+    md = (tmp_path / "r" / "report.md").read_text(encoding="utf-8")
+    for heading in ("What you're looking at", "Why it matters", "What it solves", "What the numbers mean"):
+        assert heading in page and heading in md
+    assert "Shows the method, not real company or customer figures." in page
+    assert "<dl class=\"terms\">" in page and "at least 0.50" in page   # the run's own gate, not a fixed number
+    for ch in ("\u2014", "\u2013", "\u2192"):                          # no em-dashes, en-dashes or arrows
+        assert ch not in page and ch not in md
+
+
 def test_view_writes_an_index_of_runs(tmp_path):
     for name in ("a", "b"):
         main(["run", "--mock", "--per-kind", "1", "--out", str(tmp_path / name), "--quiet"])

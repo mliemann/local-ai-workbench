@@ -106,6 +106,15 @@ svg.chart {{ width:100%; height:auto; display:block; }}
 .chart .dot {{ fill:var(--accent-2); stroke:var(--surface); stroke-width:2; }}
 .chart .pt:hover .dot, .chart .pt:focus .dot {{ r:8; }}
 .note {{ color:var(--text-secondary); font-size:.92rem; }}
+.parts {{ display:grid; gap:1rem; grid-template-columns:repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  margin:1rem 0; }}
+.parts h3 {{ font-size:1.05rem; color:var(--accent-2); margin:0 0 .35rem; }} .parts p {{ margin:0; }}
+thead th {{ white-space:normal; vertical-align:bottom; }}
+.term {{ display:block; font-family:var(--font-body); font-weight:400; font-size:.72rem; letter-spacing:.02em;
+  text-transform:none; color:var(--text-secondary); }}
+dl.terms {{ display:grid; grid-template-columns:minmax(10rem, 15rem) 1fr; gap:.5rem 1.25rem; margin:0; }}
+dl.terms dt {{ font-weight:600; }} dl.terms dd {{ margin:0; color:var(--text-secondary); }}
+@media (max-width:40rem) {{ dl.terms {{ grid-template-columns:1fr; gap:.15rem; }} dl.terms dd {{ margin-bottom:.6rem; }} }}
 footer {{ padding:2rem var(--gutter) 3rem; color:var(--text-secondary); font-size:.9rem; }}
 code {{ font-size:.92em; }}
 @media print {{ .toggle {{ display:none; }} }}

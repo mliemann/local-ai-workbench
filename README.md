@@ -1,8 +1,22 @@
 # Local-AI workbench
 
-Run one synthetic task suite across the local models on your machine and score each one for **quality** and
-**speed**, the same way on Windows, Linux and macOS. Standard-library Python, no data files, nothing leaves the
-machine.
+Which AI model is good enough for the job? This tool gives every AI model on your own computer the same test,
+then scores each one for **quality** (how many answers it got right) and **speed** (how fast it replies).
+
+**What you're looking at:** a report on four small AI models that run on one ordinary computer. Each got the same
+40 made-up tasks, and a script marked every answer and timed every reply.
+
+**Why it matters:** models are usually picked by trying a few prompts by hand. That choice can't be checked or
+repeated. A fixed test that anyone can rerun turns "it seemed smarter" into a number.
+
+**What it solves:** it shows which model clears a pass bar set in advance (here 0.80 out of 1), and how fast each
+one is, so you can pick one before anyone relies on it.
+
+**Key result:** only one of the four models passed. Phi-3 mini scored 0.90. The fastest model, Llama 3.2 3B,
+wrote about 188 tokens (word pieces) per second but got none of the 10 word problems right.
+
+All tasks are synthetic, set in an invented garden-supply shop. Shows the method, not real company or customer
+figures. Runs on Windows, Linux and macOS with standard-library Python, and nothing leaves the machine.
 
 Built by [Marlon Liemann](https://marlonliemann.com) as one of a set of small, finished examples of governed AI work. <!-- privacy-scan: allow (public author credit) -->
 
@@ -70,6 +84,8 @@ These are four models on one machine on one day: a demonstration of the method, 
 
 ## How to run it
 
+You can try it without any AI models: the mock mode invents three pretend models so you can see a report.
+
 Python 3.10 or newer, nothing to install for a first look:
 
 ```sh
@@ -109,9 +125,11 @@ label, never a host name, user name or path.
 
 ## Tests and checks
 
+These are the automatic checks that prove the tool itself works, run on every change.
+
 ```sh
 python -m pip install -e ".[dev]"
-python -m pytest            # 82 tests: generator, checks, streaming client against a fake server, runner, CLI,
+python -m pytest            # 83 tests: generator, checks, streaming client against a fake server, runner, CLI,
                             # report look, privacy scan
 python -m ruff check .
 python tools/privacy_scan.py
